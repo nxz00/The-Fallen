@@ -49,18 +49,66 @@ struct Port{
         quad(shade(c,.73f),{r,a,f},{r,b,f},{r,b,g},{r,a,g});
         quad(shade(c,.93f),{l,a,f},{l,a,g},{l,b,g},{l,b,f});
     }
+    void glassPane(float l,float r,float y,float h,float depth,Color base,Color top){
+        auto tint=[](Color c){glColor3ub(c>>16,c>>8,c);};
+        V a{l,y,depth},b{r,y,depth},c{r,y+h,depth},d{l,y+h,depth};
+        tint(base);v(a);v(b);tint(top);v(c);v(c);v(d);tint(base);v(a);
+    }
     void linden(float u,float d,float h){
         box(0x664149,u-.17f,u+.17f,.08f,h-.85f,d-.17f,d+.17f);
-        int n=high?9:6;
-        for(int i=0;i<n;i++){
-            float a=6.283185f*i/n,b=6.283185f*(i+1)/n;
-            V p{std::cos(a),0,std::sin(a)},q{std::cos(b),0,std::sin(b)};
-            V top{u,h+1.5f,d},lo{u,h-2.5f,d},mid{u,h-.96f,d},upper{u,h+.64f,d};
-            V l=mid+p*1.72f,r=mid+q*1.72f,m=upper+p*1.25f,o=upper+q*1.25f;
-            tri(0x244b48,lo,l,r);
-            quad(i%3==1?0x38694e:0x527b48,l,r,o,m);
-            tri(i%3==2?0xa9ab50:0x869b4a,m,o,top);
+        const int n=high?8:6;
+        for(int layer=0;layer<(high?4:1);layer++){
+            float phase=layer*2.0944f+h;
+            float radius=layer?.92f:1.75f;
+            V mid{u+(layer?1.12f*std::cos(phase):0),h-(layer?1.12f:.44f),d+(layer?1.12f*std::sin(phase):0)};
+            auto point=[&](int i,float angle){
+                float a=6.283185f*(i%n)/n+phase+angle;
+                return V{std::cos(a),0,std::sin(a)}*(radius*(i%2?.92f:1.08f));
+            };
+            for(int i=0;i<n;i++){
+                V top=mid+V{.17f,radius*1.23f,0},lo=mid+V{0,-radius*1.21f,0};
+                V l=mid+point(i,0)+V{0,-.4f,0},r=mid+point(i+1,0)+V{0,-.4f,0};
+                V m=mid+point(i,.35f)*.83f+V{0,radius*.54f,0},o=mid+point(i+1,.35f)*.83f+V{0,radius*.54f,0};
+                float light=.89f+.21f*std::sin(i+phase);
+                tri(shade(0x244b48,light),lo,l,r);
+                tri(shade(0x44784e,light),l,r,m);
+                tri(shade(0x739449,light),r,o,m);
+                tri(shade(layer?0x9ca849:0xbabe58,light),m,o,top);
+            }
         }
+    }
+    // Five-row enamel lettering on the valance. Merge adjacent lit cells.
+    void shop(float u,int index){
+        static constexpr const char *names[]={"KAFFEE","ELBE","KIOSK","HAFEN","FISCH","DEICH"};
+        static constexpr unsigned glyphs[]={
+            035755,065656,034443,065556,074647,074644,0,055755,072227,0,055655,
+            044447,0,075555,025552,0,0,0,034216
+        };
+        auto word=names[index%6];
+        int len=0;while(word[len])++len;
+        float offset=u-(len*4-1)*.056f;
+        face(0x1e3442,u-2.03f,u+2.03f,2.13f,2.93f,9.455f);
+        face(0xec985f,u-2.03f,u+2.03f,2.92f,2.97f,9.465f);
+        for(int i=0;i<len;i++)for(int row=0;row<5;row++){
+            unsigned bits=(glyphs[word[i]-'A']>>(3*(4-row)))&7;
+            for(int j=0;j<3;){
+                if(!(bits&(4>>j))){++j;continue;}
+                int first=j++;
+                while(j<3&&(bits&(4>>j)))++j;
+                float y=2.79f-row*.103f,l=offset+i*.448f;
+                face(0xffe6ae,l+first*.112f,l+j*.112f,y-.103f,y,9.48f);
+            }
+        }
+    }
+    void bench(){
+        for(float u:{1.23f,2.45f})
+            box(0x383845,u,u+.1f,.1f,.9f,8.94f,9.26f);
+        box(0xba6c46,1,2.78f,.42f,.51f,8.9f,9.47f);
+        for(float y:{.61f,.8f})
+            box(0xcb8153,1,2.78f,y,y+.15f,8.87f,8.94f);
+        box(0x315662,-1.47f,-1,.1f,.8f,9.15f,9.54f);
+        box(0x243945,-1.51f,-.96f,.8f,.93f,9.12f,9.58f);
+        face(0xfca258,-1.41f,-1.06f,.61f,.7f,9.56f);
     }
     void warehouse(float start,float h){
         float u=start+4.25f;
@@ -90,10 +138,14 @@ struct Port{
         }else{
             for(int i=0;i<5;i++){
                 float l=u-3.54f+i*1.46f;
-                face(i==2?0x486074:0xc57156,l,l+1.26f,i==2?.29f:.69f,2.48f,8.58f);
+                glassPane(l,l+1.26f,i==2?.29f:.69f,i==2?2.19f:1.79f,8.58f,0x293449,i==2?0x869fba:0xe69765);
                 if(high){
                     face(0xffcd86,l,l+1.26f,1.87f,2.48f,8.60f);
-                    face(0x493651,l,l+1.26f,.76f,1.42f,8.60f);
+                    if(i!=2){
+                        float h=.91f+.1f*((i+side)%4);
+                        face(0x433548,l,l+1.26f,.69f,h,8.60f);
+                        quad(0xe9a87a,{l+.07f,h,8.62f},{l+.3f,h,8.62f},{l+.87f,1.84f,8.62f},{l+.64f,1.84f,8.62f});
+                    }else face(0xffdfac,l+1,l+1.06f,.95f,1.42f,8.63f);
                 }
             }
             int stripes=(kind==1)?12:1;
@@ -103,16 +155,21 @@ struct Port{
                 quad(c,{l,3,8.6f},{r,3,8.6f},{r,2.52f,9.43f},{l,2.52f,9.43f});
                 face(shade(c,.75f),l,r,2.28f,2.52f,9.43f);
             }
+            int label=(int(x)+80)/32+3*((int(z)+80)/32)+side*2;
+            if(start==0 && (high || label%3==0))shop(u,label);
         }
         for(int j=0;j<floors;j++){
             float y=3.73f+j*3;
             for(int i=0;i<3;i++){
                 float l=u-3.38f+2.67f*i;
-                Color glass=(i+j+kind)%5==0?0xffbc74:0x34445b;
+                bool lit=(i+j+kind+side)%5==0;
+                Color glass=lit?0xc57150:0x243044;
                 face(trim,l-.14f,l+1.54f,y-.14f,y+2,8.53f);
-                face(glass,l,l+1.4f,y,y+1.86f,8.56f);
+                glassPane(l,l+1.4f,y,1.86f,8.56f,glass,lit?0xffdb8a:0x7897ad);
                 if(high){
-                    face(shade(glass,1.32f),l,l+1.4f,y+1.18f,y+1.74f,8.58f);
+                    face(lit?0xffe1ae:0x859ab0,l,l+1.4f,y+1.28f,y+1.77f,8.58f);
+                    if(!lit&&j==0)
+                        quad(0x657e94,{l,y+.25f,8.59f},{l,y+.57f,8.59f},{l+.59f,y+1.2f,8.59f},{l+.59f,y+.88f,8.59f});
                     face(trim,l+.65f,l+.75f,y,y+1.85f,8.61f);
                     face(trim,l-.23f,l+1.63f,y-.21f,y-.07f,8.62f);
                 }
@@ -146,7 +203,16 @@ struct Port{
             box(wall,0,8.5f,.09f,h,0,8.5f);
             box(0xffe6c6,-.04f,8.66f,h,h+.33f,-.04f,8.66f);
             if(high && z>=-40){
-                box(0xc87c60,1,7,h+.33f,h+.46f,1,7);
+                box(0x605365,1,7,h+.33f,h+.46f,1,7);
+                if(style[k]==1){
+                    V peak{4.25f,h+3.1f,4.25f};
+                    V a{0,h+.34f,0},b{8.54f,h+.34f,0},c{8.54f,h+.34f,8.54f},d{0,h+.34f,8.54f};
+                    tri(0x82423b,a,b,peak);tri(0xb56348,b,c,peak);
+                    tri(0xa34b39,c,d,peak);tri(0x653a42,d,a,peak);
+                    box(0x893e36,5,5.55f,h+.4f,h+3.4f,2,2.63f);
+                    box(0x393348,4.93f,5.62f,h+3.4f,h+3.59f,1.94f,2.69f);
+                    continue;
+                }
                 box(wall,2,5,h+.46f,h+1.83f,3,6);
                 box(0x463d4a,3,3.08f,h+1.83f,h+3.5f,4,4.08f);
             }
@@ -164,6 +230,7 @@ struct Port{
             flat(0xffe0b0,-10,10,.103f,9.73f,10);
             if(high)for(int i=-4;i<=4;i++)flat(0xb78e7e,2*i,2*i+.024f,.11f,8.5f,9.71f);
             linden(8.99f,9.15f,5.6f+randn(30)*.1f);
+            if(high && k%2==0)bench();
             if(high || !(k%2)){
                 box(0x42405a,-.06f,.06f,.09f,4.5f,9.51f,9.63f);
                 box(0x42405a,-.09f,.09f,4.43f,4.57f,9.48f,10.84f);

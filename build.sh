@@ -9,4 +9,5 @@ fi
 rustc --edition 2021 --test "Source Code/story.rs" -o .build/tests
 .build/tests
 rustc --edition 2021 -O -C panic=abort --crate-type staticlib "Source Code/story.rs" -o .build/story.a
-g++ -std=c++17 -O3 -Wall -Wextra "Source Code/main.cpp" .build/story.a $(pkg-config --cflags --libs sdl2 gl glu freetype2) -ldl -pthread -s -o "Das Spiel selbst/TheFallen"
+python3 "Source Code/lantern.py"
+g++ -std=c++17 -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -Wall -Wextra "Source Code/main.cpp" .build/story.a $(pkg-config --cflags --libs sdl2 gl glu freetype2) -ldl -pthread -s -o "Das Spiel selbst/TheFallen"

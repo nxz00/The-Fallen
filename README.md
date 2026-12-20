@@ -19,13 +19,13 @@ Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgeliefer
 
 ## Was die Karte zeigt
 
-Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, Verkehr, Ton, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
+Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Ton, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
 
 ![Testkarte](Bilder/Karte.png)
 
 ## Bauen und prüfen
 
-Benötigt werden Bash, Rust mit rustc, g++ mit C++17, pkg-config, SDL2, klassisches OpenGL mit GLU, FreeType und eine Systemschrift wie Noto Sans Bold oder DejaVu Sans Bold. Unter Debian/Ubuntu heißen die Entwicklungspakete u. a. `libsdl2-dev libgl-dev libglu1-mesa-dev libfreetype6-dev fonts-dejavu-core`.
+Benötigt werden Bash, Python 3, Rust mit rustc, g++ mit C++17, pkg-config, SDL2, klassisches OpenGL mit GLU (für die neuen Lichteffekte GLSL 1.20 und Framebuffer-Objekte), FreeType und eine Systemschrift wie Noto Sans Bold oder DejaVu Sans Bold. Unter Debian/Ubuntu heißen die Entwicklungspakete u. a. `libsdl2-dev libgl-dev libglu1-mesa-dev libfreetype6-dev fonts-dejavu-core`.
 
 ```bash
 ./build.sh

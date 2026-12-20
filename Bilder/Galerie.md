@@ -17,3 +17,9 @@ Für spätere Vergleiche dieselbe Kreuzung bei gleicher Kameraposition unter Lit
 ![[Bilder/Titel.png|900]]
 ![[Bilder/Karte.png|900]]
 ![[Bilder/Land.png|900]]
+
+## Version 0.2 · Hafenlaterne und Schaufenster
+
+![[Bilder/Kiosk.jpg|900]]
+
+Die Laterne links unter der Markise stammt aus der Khronos-Sammlung. Herkunft und Anpassungen stehen in [[Modelle]]. Alle Aufnahmen zeigen das Plus-Profil.

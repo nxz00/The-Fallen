@@ -16,3 +16,9 @@ Ein Spiel prüft laufend, welche Tasten du drückst, verändert seine Welt und z
 Suche in den Quelldateien nach einem bekannten Missionstext. Ändere zuerst nur ein Wort innerhalb der Anführungszeichen. Baue das Spiel nach der Anleitung im Projektstamm neu und prüfe die Zeile in beiden Profilen. Speichere die Änderung zusammen mit einer kurzen Erklärung in Git.
 
 [[Spielversion]] · [[Spieltest]] · [[Online]]
+
+## Abendlicht
+
+`light.hpp` erzeugt eine Tiefenkarte aus Sicht der Sonne. Sie wird für die unbeweglichen Objekte alle 16 Meter erneuert. Plus kopiert diese Tiefenwerte und zeichnet die bewegten Modelle hinzu. Der Fragmentshader mischt die Schattenfarbe mit der Abendsonne und nutzt eine beim Start erzeugte Rauschtextur für den Straßenbelag.
+
+`props.hpp` platziert Laternen und parkende Autos. Beim Bauen übersetzt `lantern.py` die eingebetteten glTF-Daten aus [[Modelle]] in C++-Arrays. Zum Testen im Projektordner `./build.sh` und dann `./start.sh --benchmark --plus` ausführen. Die Ausgabe „Abendlicht: aktiv“ bestätigt den Shaderpfad.

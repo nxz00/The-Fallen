@@ -1,3 +1,4 @@
+#define GL_GLEXT_PROTOTYPES
 #include <SDL.h>
 #include <GL/glu.h>
 #include <cstdio>
@@ -7,6 +8,8 @@
 #include "models.hpp"
 #include "world.hpp"
 #include "hud.hpp"
+#include "light.hpp"
+#include "props.hpp"
 
 struct Goal { float x,z; int hero; };
 extern "C" Goal goal(size_t);
@@ -30,7 +33,7 @@ struct Game {
         if(driving){
             for(float side:{-1.8f,1.8f}){
                 float x=p.x+side*cosf(p.yaw),z=p.z+side*sinf(p.yaw);
-                if(!solid(x,z)){p={x,z,p.yaw}; driving=false;speed=0;break;}
+                if(!solid(x,z)&&!quay::parked(x,z,roam)){p={x,z,p.yaw}; driving=false;speed=0;break;}
             }
         }else if(near()){ driving=true;p=vehicle; }
     }
@@ -50,7 +53,7 @@ struct Game {
         }
         auto clear=[&](float x,float z){
             float d=driving?1.55f:.25f;
-            for(float a:{-d,d})for(float b:{-d,d})if(solid(x+a,z+b))return false;
+            for(float a:{-d,d})for(float b:{-d,d})if(solid(x+a,z+b)||quay::parked(x+a,z+b,roam))return false;
             return true;
         };
         if(clear(p.x+dx,p.z))p.x+=dx;else if(fabs(dx)>fabs(dz))speed=0;
@@ -81,12 +84,22 @@ void sky(float yaw){
     glColor3ub(255,187,136);glVertex2i(1280,310);glVertex2i(0,310);
     glVertex2i(0,310);glVertex2i(1280,310);glVertex2i(1280,720);glVertex2i(0,720);
     glEnd();
-    float x=737-660*remainderf(yaw,6.283185f);
-    for(int k=6;k>=0;k--){
-        glColor4ub(255,241,175,k?17:255);
+    float x=804-660*remainderf(yaw,6.283185f);
+    glBegin(GL_QUADS);
+    for(int i=0;i<42;i++){
+        float l=fmodf(77*i-yaw*642+12800,1460)-120,y=23+(i*47)%149;
+        float w=24+(i*37)%199;
+        glColor4ub(255,221,186,60);
+        glVertex2f(l,y);glVertex2f(l+w*.38f,y-2-i%7);
+        glColor4ub(255,207,174,10);
+        glVertex2f(l+w,y-2);glVertex2f(l+w*.58f,y+i%6);
+    }
+    glEnd();
+    for(int k=16;k>=0;k--){
+        glColor4ub(255,241,175,k?9:255);
         glBegin(GL_TRIANGLE_FAN);
         glVertex2f(x,131);
-        for(int i=0;i<=80;i++)glVertex2f(x+(41+k*13)*cosf(i*.07854f),131+(41+k*13)*sinf(i*.07854f));
+        for(int i=0;i<=80;i++)glVertex2f(x+(38+k*8)*cosf(i*.07854f),131+(38+k*8)*sinf(i*.07854f));
         glEnd();
     }
 }
@@ -96,7 +109,14 @@ void place(Pose q,bool autoModel,int id,float phase=0,float amount=0){
     glBegin(GL_TRIANGLE_FAN);
     for(int i=0;i<=32;i++)glVertex3f((autoModel?1.37:.55)*cosf(i*.19635),.014,(autoModel?2.48:.37)*sinf(i*.19635));
     glEnd();
-    if(autoModel)car(id);else person(id,phase,amount);
+    if(autoModel){
+        static GLuint bodies[3]={};
+        if(!bodies[id]){
+            bodies[id]=glGenLists(1);
+            glNewList(bodies[id],GL_COMPILE);car(id);glEndList();
+        }
+        glCallList(bodies[id]);
+    }else person(id,phase,amount);
     glPopMatrix();
 }
 void draw(Game &g,bool high,int fps,float t){
@@ -107,8 +127,26 @@ void draw(Game &g,bool high,int fps,float t){
     float d=g.driving?8:4.7;
     float sx=sinf(p.yaw),cz=cosf(p.yaw);
     while(d>.8f&&g.solid(p.x-d*sx,p.z+d*cz))d-=.2f;
+    auto environment=[&](){
+        static GLuint lists[2]={};
+        GLuint &list=lists[high];
+        if(!list){list=glGenLists(1);glNewList(list,GL_COMPILE);city(high);glEndList();}
+        if(g.roam)germany::draw(p.x,p.z,high);else glCallList(list);
+    };
+    auto actors=[&](){
+        place(g.vehicle,true,a.hero);
+        if(!g.driving)place(p,false,a.hero,g.phase,g.amount);
+        if(g.stage==6){place({-1.3,-95,2.1},false,0);place({1.3,-95,-2.1},false,1);}
+    };
+    static evening::Sun sun;
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_TEXTURE_2D);
     sky(p.yaw);
+    sun.project(p.x,p.z,high,g.roam,[&](){
+        environment();
+        quay::street(p.x,p.z,high,g.roam);
+    },actors);
+
     glEnable(GL_DEPTH_TEST);
     glMatrixMode(GL_PROJECTION);glLoadIdentity();gluPerspective(60,16./9,.12,320);
     glMatrixMode(GL_MODELVIEW);glLoadIdentity();
@@ -117,13 +155,11 @@ void draw(Game &g,bool high,int fps,float t){
     GLfloat fog[]={1,.74,.57,1};
     glEnable(GL_FOG);glFogi(GL_FOG_MODE,GL_LINEAR);glFogfv(GL_FOG_COLOR,fog);
     glFogf(GL_FOG_START,high?26:14);glFogf(GL_FOG_END,high?200:136);
-    static GLuint lists[2]={};
-    GLuint &list=lists[high];
-    if(!list){list=glGenLists(1);glNewList(list,GL_COMPILE);city(high);glEndList();}
-    if(g.roam)germany::draw(p.x,p.z,high);else glCallList(list);
-    place(g.vehicle,true,a.hero);
-    if(!g.driving)place(p,false,a.hero,g.phase,g.amount);
-    if(g.stage==6){place({-1.3,-95,2.1},false,0);place({1.3,-95,-2.1},false,1);}
+    sun.start(high);
+    environment();
+    quay::street(p.x,p.z,high,g.roam);
+    actors();
+    sun.stop();
     if(g.stage<6&&!title&&!g.roam){
         glColor4ub(255,213,74,210);
         glBegin(GL_QUAD_STRIP);
@@ -219,7 +255,10 @@ int main(int argc,char**argv){
         if(bench&&frames==192)g.mode=6;
         if(bench&&frames==193){g.mode=1;g.p.z=167;}
         if(bench&&frames==194){g=Game{};g.stage=6;g.mode=3;}
-        if(bench&&frames>=195)g.mode=frames-191;
+        if(bench&&frames>=195&&frames<=196)g.mode=frames-191;
+        if(bench&&frames==197){g=Game{};g.mode=1;g.p={1,8,.35};}
+        if(bench&&frames==198){g=Game{};g.mode=1;g.p={-3,-11,-.37};}
+        if(bench&&frames==199){g=Game{};g.mode=1;g.p={0,-83};}
         draw(g,high,fps,t);
         if(bench){
             glFinish();
@@ -231,7 +270,7 @@ int main(int argc,char**argv){
             }
             if(glGetError()!=GL_NO_ERROR)return 2;
             if(frames>10&&frames!=45&&frames<=190)times.push_back(now()-current);
-            if(frames>=196)run=false;
+            if(frames>=199)run=false;
         }
         SDL_GL_SwapWindow(w);frames++;
         if(!bench&&current-stamp>1){fps=round(frames/(current-stamp));stamp=current;frames=0;}
