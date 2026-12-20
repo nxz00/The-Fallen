@@ -264,7 +264,8 @@ inline void person(int id,float phase,float amount,float crouch=0,int part=0,flo
     }
     end();
 }
-inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0){
+inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
+                float trunk=0,float door=0,float stop=0,float blink=0){
 #ifndef FALLEN_EXPORT
     auto tilt=[&](){
         glPushMatrix();glTranslatef(0,.35f,0);glRotatef(roll*57.29578f,0,0,1);
@@ -282,11 +283,20 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0){
     };
     auto quad=[](int col,V a,V b,V c,V d){emit(col,a,b,c);emit(col,c,d,a);};
     Frame f;
+    // Rotate the complete deck and wing around the transverse hinge.
+    Frame lid=f.joint({0,.841f,1.43f},-1.42f*std::clamp(trunk,0.f,1.f));
+    lid.p=lid.apply({0,-.841f,-1.43f});
+    float angle=1.13f*std::clamp(door,0.f,1.f);
+    auto swing=[&](V v){
+        float x=v.x+.94f,z=v.z+.64f;
+        return V{-.94f+x*std::cos(angle)-z*std::sin(angle),v.y,
+                 -.64f+x*std::sin(angle)+z*std::cos(angle)};
+    };
     // Longitudinal stations describe a flared belt line and rising rear deck.
     struct Station {float z,w,y;};
     Station shell[]={{-2.08,.73,.545},{-1.96,.89,.608},{-1.62,.96,.683},
         {-1.29,.99,.739},{-.93,.952,.748},{-.64,.938,.75},{.56,.94,.792},
-        {.89,.98,.806},{1.25,1.01,.833},{1.62,.974,.811},{1.94,.907,.797},{2.02,.806,.764}};
+        {.89,.98,.806},{1.25,1.01,.833},{1.43,.992,.822},{1.62,.974,.811},{1.94,.907,.797},{2.02,.806,.764}};
     auto point=[](Station p,int side,int n){
         float w[]={.80f,.85f,.88f,.95f,.97f,1,.965f,.875f,.71f,0};
         float y[]={.13f,.181f,.284f,.404f,p.y-.136f,p.y-.085f,p.y-.036f,p.y-.01f,p.y,p.y+.019f};
@@ -294,24 +304,65 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0){
     };
     int finish[]={ink,shade(paint,.6),shade(paint,.43),shade(paint,.71),shade(paint,.9),paint,gloss(31),paint,gloss(8)};
     for(int s:{-1,1}){
-        for(int j=0;j<11;j++){
+        for(int j=0;j<12;j++){
             for(int n=0;n<9;n++){
                 auto a=point(shell[j],s,n),b=point(shell[j],s,n+1);
                 auto c=point(shell[j+1],s,n+1),d=point(shell[j+1],s,n);
+                if(s==-1 && j==5 && n>=2 && n<=6 && angle>0){
+                    quad(ink,a,d,c,b);
+                    a=swing(a); b=swing(b); c=swing(c); d=swing(d);
+                    V u=c,v=d; u.x+=.052f*std::cos(angle); v.x+=.052f*std::cos(angle);
+                    u.z+=.052f*std::sin(angle); v.z+=.052f*std::sin(angle);
+                    quad(shade(paint,.6),c,u,v,d);
+                }
+                if(j>=9 && n==8){
+                    a=lid.apply(a); b=lid.apply(b); c=lid.apply(c); d=lid.apply(d);
+                    V u=a,v=d; u.y-=.03f*lid.c; v.y-=.03f*lid.c;
+                    u.z-=.03f*lid.s; v.z-=.03f*lid.s;
+                    quad(shade(paint,.51),a,d,v,u);
+                }
                 if(s>0)quad(finish[n],a,b,c,d);else quad(finish[n],a,d,c,b);
             }
         }
-        for(int j:{0,11}){
+        for(int j:{0,12}){
             auto p=shell[j];
             for(int n=0;n<8;n++){
                 V a=point(p,s,n),b=point(p,s,n+1);
                 V c{0,b.y,p.z},d{0,a.y,p.z};
                 int col=n<2?ink:shade(paint,.78);
-                if((j==11)==(s>0))quad(col,a,b,c,d);else quad(col,a,d,c,b);
+                if((j==12)==(s>0))quad(col,a,b,c,d);else quad(col,a,d,c,b);
             }
-            emit(paint,point(p,s,8),point(p,s,9),{0,p.y,p.z});
+            Frame cap=j==12?lid:f;
+            emit(paint,cap.apply(point(p,s,8)),cap.apply(point(p,s,9)),cap.apply({0,p.y,p.z}));
         }
     }
+    // Felt-lined cargo well and stamped underside of the boot lid.
+    box(f,0x151721,0,.478,1.711,1.50,.048,.603);
+    box(f,ink,0,.632,1.438,1.45,.31,.033);
+    box(f,0x302d38,0,.629,1.997,1.31,.27,.04);
+    box(lid,shade(paint,.45),0,.777,1.716,1.155,.023,.54);
+    box(lid,ink,0,.761,1.71,.955,.018,.411);
+    box(lid,0xada6a2,0,.741,1.95,.109,.04,.055);
+    for(int s:{-1,1}){
+        float x=.692f*s;
+        quad(ink,{x,.816,1.43},{x,.49,1.43},{.563f*s,.49,2.02},{.563f*s,.757,2.02});
+        box(lid,0xb7b8b2,.524*s,.762,1.519,.027,.063,.17);
+    }
+    // Canvas overnight bag, leather webbing and brass zipper.
+    Frame bag{{-.226,.504,1.713}};
+    loft(bag,0x955139,{{0,.295,.171},{.055,.33,.198},{.157,.316,.188},{.199,.263,.124}},.66);
+    box(bag,gold,0,.201,0,.498,.009,.014);
+    for(int s:{-1,1}){
+        box(bag,0x492c28,.153*s,.107,0,.042,.212,.397);
+        box(bag,gold,.153*s,.117,.204,.052,.04,.013);
+        box(bag,0x41292a,.106*s,.232,0,.021,.063,.04);
+    }
+    box(bag,0x41292a,0,.263,0,.23,.023,.04);
+    Frame tape=f.joint({.32,.56,1.78},.48);
+    box(tape,0x101524,0,0,0,.298,.05,.19);
+    box(tape,white,0,.026,0,.272,.006,.136);
+    box(tape,0xef5529,0,.031,-.047,.267,.005,.028);
+    for(int s:{-1,1})oval(tape,ink,.063*s,.036,.012,.024,.004,.024);
     // Tinted glass and pillars follow a tapered fastback profile.
     loft(f,0x20354c,{{.711,.865,1.255,.214},{.813,.834,1.157,.217},
         {1.119,.714,.746,.196},{1.232,.662,.535,.179}},.858f);
@@ -334,15 +385,24 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0){
         box(f,0x93a2b3,1.01*s,.873,-.57,.176,.074,.011);
         box(f,ink,.942*s,.183,0,.101,.084,1.85);
         box(f,paint,.948*s,.234,0,.092,.03,1.85);
-        box(f,ink,.934*s,.686,.439,.032,.031,.18);
+        if(s==-1 && angle>0){
+            auto face=[&](int color,V a,V b,V c,V d){
+                quad(color,swing(a),swing(b),swing(c),swing(d));
+            };
+            face(ink,{-.83,.77,-.64},{-.67,1.22,-.207},{-.67,1.22,.55},{-.83,.78,.56});
+            face(0x526581,{-.841,.794,-.596},{-.69,1.195,-.184},{-.69,1.195,.503},{-.841,.799,.511});
+            face(ink,{-.96,.67,.349},{-.96,.704,.349},{-.96,.704,.529},{-.96,.67,.529});
+            face(0x342f39,{-.834,.29,-.64},{-.834,.744,-.64},{-.834,.782,.56},{-.834,.29,.56});
+        }else box(f,ink,.934*s,.686,.439,.032,.031,.18);
         // Wraparound lamp clusters, spoiler and mirrors.
         box(f,ink,.524*s,.452,-2.078,.41,.131,.026);
         box(f,white,.526*s,.473,-2.093,.372,.059,.012);
-        box(f,gold,.699*s,.42,-2.094,.023,.049,.012);
-        box(f,ink,.524*s,.847,1.864,.052,.15,.117);
+        box(f,blink>.5f?0xffad21:0x995425,.699*s,.42,-2.094,.023,.049,.012);
+        box(lid,ink,.524*s,.847,1.864,.052,.15,.117);
         box(f,ink,.599*s,.584,2.025,.445,.203,.038);
         box(f,0xb02139,.589*s,.592,2.05,.405,.144,.012);
-        for(int n=0;n<3;n++)box(f,0xff6558,(.478+n*.108)*s,.593,2.061,.064,.108,.012);
+        for(int n=0;n<3;n++)box(f,stop>.5f?0xff9982:0xe33839,(.478+n*.108)*s,.593,2.061,.064,.108,.012);
+        box(f,blink>.5f?0xffbd30:0x944022,.762*s,.593,2.061,.052,.111,.014);
         box(f,0xc0babe,.599*s,.224,2.02,.234,.104,.073);
         box(f,0x101324,.599*s,.225,2.061,.192,.076,.018);
         for(float axle:{-1.285f,1.25f}){
@@ -382,10 +442,10 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0){
     }
     box(f,ink,0,.31,-2.082,1.323,.124,.044);
     box(f,ink,0,.158,-2.03,1.67,.05,.22);
-    box(f,ink,0,.908,1.857,1.694,.036,.189);
-    box(f,paint,0,.934,1.862,1.727,.019,.181);
+    box(lid,ink,0,.908,1.857,1.694,.036,.189);
+    box(lid,paint,0,.934,1.862,1.727,.019,.181);
     box(f,0x191b28,0,.58,2.024,1.51,.19,.049);
-    box(f,0xff3d35,0,.633,2.054,.815,.029,.012);
+    box(f,stop>.5f?0xff6d59:0x83182d,0,.633,2.054,.815,.029,.012);
     box(f,0xffd5a9,0,.556,2.054,.076,.042,.016);
     box(f,ink,0,.384,2.028,.596,.164,.035);
     box(f,white,0,.388,2.05,.516,.117,.012);

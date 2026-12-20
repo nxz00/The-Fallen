@@ -8,14 +8,16 @@ tags: [the-fallen]
 
 Für die lokale Linux-Version werden eine grafische Sitzung, ein OpenGL-Treiber mit Unterstützung für klassische OpenGL-Aufrufe, SDL2, libpng, Maus und Tastatur benötigt. Für den Quellcode kommen Python 3 zum Einlesen der Laterne, Rust und ein C++-Compiler sowie die zum Build passenden Entwicklungsbibliotheken hinzu. Beachte die Build-Hinweise im Projektstamm.
 
-## Zielwerte für spätere Tests
+## Einziges Entwicklungsziel ab 0.6
 
-| Profil | Testvorschlag | Ziel |
+**ThinkPad T15 · Intel Core i5 der 10. Generation · 16 GB RAM · Intel Iris**
+
+Intel Iris ist die einzige Ziel-GPU. Das genaue Iris-Modell ist noch offen. Beide Grafikprofile richten sich an dieses Ziel. Die gewünschten 60 FPS sind auf dieser Konfiguration unbestätigt. Eine feste Bildrate für Testaufnahmen erlaubt reproduzierbare Abläufe, misst aber keine Hardwareleistung.
+
+| Profil | Renderauflösung im Fenster | Zweck |
 | --- | --- | --- |
-| Lite | 1280 × 720, konkretes Pentium-Modell mit dokumentierter Grafikeinheit | Stilisierte Darstellung bei möglichst konstanten 60 Bildern pro Sekunde |
-| Plus | 1920 × 1080, GeForce GTX 1060 mit Angabe des Grafikspeichers | Detailliertere Umgebung, bessere Beleuchtung und gleichmäßige Bildzeiten |
-
-Diese Werte sind **unbestätigte Ziele**. Die Bezeichnung Pentium alleine reicht für eine Leistungszusage nicht aus. Prozessor, Grafikchip, Speicher, Auflösung und Treiber müssen gemeinsam angegeben werden. Eine GTX 1060 ist ein geplanter Referenzrechner für Plus. Die tatsächliche Untergrenze ist offen.
+| Lite | 864 × 486 | Gleichmäßige Steuerung bei geringer Last |
+| Plus | 1280 × 720 | Materialien, Reflexionen und bewegte Schatten |
 
 ## Messfahrt
 

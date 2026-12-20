@@ -9,21 +9,21 @@ struct Episode {
     struct Step{float x,z;const char* mission;const char* line;};
     Step step() const{
         if(race()){
-            static const Step course[]={{0,-32,"Nordtor","Geradeaus bis zum ersten Tor."},
-              {32,-32,"Ostkurve","Rechts in die Speicherstraße."},{32,32,"Südkai","Rechts abbiegen und nach Süden."},
-              {-32,32,"Westtor","Rechts am Markt vorbei."},{-32,0,"Zielkurve","Rechts zum letzten Tor."},{0,0,"Zielsprint","Noch 32 Meter nach Osten!"}};
+            static const Step course[]={{0,-32,"Nordtor","Straight ahead to the first gate."},
+              {32,-32,"Ostkurve","Turn right onto Speicherstraße."},{32,32,"Südkai","Turn right and head south."},
+              {-32,32,"Westtor","Turn right past the market."},{-32,0,"Final turn","Turn right for the last gate."},{0,0,"Home stretch","Just 32 meters east!"}};
             return course[gate];
         }
-        if(beat==0)return branch?Step{-32,32,"Prüfe den Kofferraum","Anton hatte doch gar keine Kinder."}:
-            Step{32,0,"Triff die Lagerhalterin","Sie erkennt die Kerben auf den Marken."};
+        if(beat==0)return branch?Step{-32,32,"Check the trunk","Anton didn't have any kids."}:
+            Step{32,0,"Meet the warehouse keeper","She knows the notches on the tags."};
         static const Step clues[]={
-            {-16,-5,"Öffne die Probenkiste","Rösterei 17. Zwei Tüten, eine Nummer."},
-            {-32,-32,"Vergleiche das Negativ","Das Foto zeigt ein Kind in Antons Auto."},
-            {0,-64,"Hör die Kassette ab","Antons Stimme. Drei Wochen nach dem Unfall."},
-            {32,-32,"Finde den Außensender","Berlin. Jemand sucht die Mutter des Kindes."},
-            {-16,-5,"Prüfe den Sendemast","Kanal 09 sendet jedes Mal dieselbe Adresse."},
-            {-64,0,"Triff die Zeugin","Anton hat uns versteckt. Der Verräter hört mit."},
-            {-32,32,"Öffne die letzte Leitung","Du kannst nur eine Nachricht senden."}};
+            {-16,-5,"Open the sample crate","Rösterei 17. Two bags, one number."},
+            {-32,-32,"Check the negative","The photo shows a child in Anton's car."},
+            {0,-64,"Play the tape","Anton's voice. Three weeks after the crash."},
+            {32,-32,"Find the relay","Berlin. Someone's looking for the girl's mother."},
+            {-16,-5,"Inspect the radio tower","Channel 09 keeps repeating the same address."},
+            {-64,0,"Meet the witness","Anton hid us. The traitor is listening."},
+            {-32,32,"Open the last line","You can send just one message."}};
         return clues[std::clamp(beat-1,0,6)];
     }
     void start(Game&g,bool sold){

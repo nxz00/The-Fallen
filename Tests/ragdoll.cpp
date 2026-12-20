@@ -24,6 +24,11 @@ BodyFX exercise(int hz){
     for(int i:{0,6})assert(fabsf((fx.pos[i]-fx.pos[i+1]).length()-.423f)<.01f);
     BodyFX result=fx;
     fx.trigger(g);
+    assert(fx.recovering&&fx.fallen);
+    for(int i=0;i<hz/2;i++)fx.tick(g,1.f/hz);
+    for(int i:{0,6})assert(fabsf((fx.pos[i]-fx.pos[i+1]).length()-.423f)<.03f);
+    assert(fx.fallen&&fx.pos[12].y>.7f&&fx.pos[12].y<1.67f);
+    for(int i=0;i<hz/2;i++)fx.tick(g,1.f/hz);
     assert(!fx.fallen&&g.footSpace(g.p.x,g.p.z));
     g.jump();assert(g.vertical>0);
     return result;
@@ -38,6 +43,23 @@ int main(){
             g.tick(1.f/120,0,1,sprint);fx.tick(g,1.f/120);
         }
         assert(fx.fallen==sprint);
+    }
+    for(float yaw:{0.f,.7f,1.57f}){
+        Game g;
+        float c=cosf(yaw),s=sinf(yaw);
+        g.vehicle={g.p.x+2*c,g.p.z+2*s,yaw};
+        g.walkX=6*c;g.walkZ=6*s;
+        BodyFX fx;fx.trigger(g);
+        for(int frame=0;frame<600;frame++){
+            fx.tick(g,BodyFX::h);
+            for(int i=0;i<13;i++){
+                auto p=fx.pos[i];
+                float dx=p.x-g.vehicle.x,dz=p.z-g.vehicle.z;
+                assert(fabsf(c*dx+s*dz)>=1.039f+fx.radius(i)||
+                       fabsf(c*dz-s*dx)>=2.119f+fx.radius(i));
+                if(frame==599)assert((p-fx.old[i]).length()<.001f);
+            }
+        }
     }
     puts("Ragdoll OK");
 }

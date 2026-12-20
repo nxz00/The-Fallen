@@ -32,7 +32,7 @@ vec3 reflectSky(vec3 r){
 }
 uniform float farClip;
 uniform vec3 camera;
-uniform float blue,actor;
+uniform float blue,actor,vehicle;
 uniform vec4 lamps;
 varying vec3 world,shadow,soft;
 
@@ -112,6 +112,17 @@ void main(){
     if(actor>.5){
         float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
         col+=vec3(.13,.085,.044)*rim*light+c*.13;
+    }
+    if(vehicle>.5 && scans>.5){
+        vec3 r=reflect(-v,n);
+        float edgeLight=pow(1.-clamp(abs(dot(n,v)),0.,1.),4.);
+        vec3 env=reflectSky(r)*mix(vec3(1.,.92,.8),vec3(.27,.39,.61),blue);
+        float skyVisibility=smoothstep(-.14,.47,r.y);
+        float gloss=smoothstep(.15,.43,lum);
+        float window=step(c.r*1.25,c.b)*step(.1,c.b);
+        col=mix(col,env,(.09+.47*edgeLight+.16*window)*skyVisibility*max(window,gloss));
+        col+=vec3(1.,.86,.68)*pow(max(0.,dot(r,sun)),98.)*light*.49*gloss;
+        if(c.r>.65 && c.g<.19)col+=vec3(.42,.033,.008);
     }
     if(c.r>.62 && c.r>c.b*1.35 && world.y>1.3 && actor<.5)
         col+=vec3(.41,.234,.088)*blue*smoothstep(.55,.9,lum);
@@ -289,6 +300,7 @@ struct Sun {
         glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,width,height);
         pass(film,frame,1.f/width,1.f/height,blue);
     }
+    void paint(bool on){if(shader&&shader==full)glUniform1f(glGetUniformLocation(shader,"vehicle"),on);}
     void subject(bool on){if(shader)glUniform1f(glGetUniformLocation(shader,"actor"),on);}
     void start(bool high,bool blue,bool lamps,float x,float z,float yaw){
         if(!shader)return;

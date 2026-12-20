@@ -15,17 +15,41 @@ struct BodyFX {
     };
     // Two chains of hip, knee, ankle, shoulder, elbow, hand and a head.
     Vec pos[13]{},old[13]{},velocity{};
-    bool fallen=false;
+    bool fallen=false,recovering=false;
+    float rise=0;
+    Vec down[13]{},standing[13]{};
+    static float radius(int i){
+        constexpr float sizes[]={.143f,.077f,.10f,.15f,.07f,.05f};
+        return i==12?.139f:sizes[i%6];
+    }
+    // Project the joint onto the closest face of the oriented car footprint.
+    static void carContact(const Game &g,Vec &p,int i){
+        float c=cosf(g.vehicle.yaw),s=sinf(g.vehicle.yaw);
+        float dx=p.x-g.vehicle.x,dz=p.z-g.vehicle.z;
+        float x=c*dx+s*dz,z=c*dz-s*dx;
+        float a=1.04f+radius(i)-fabsf(x),b=2.12f+radius(i)-fabsf(z);
+        if(a<=0||b<=0)return;
+        if(a<b)p=p+Vec{c,0,s}*copysignf(a,x);
+        else p=p+Vec{-s,0,c}*copysignf(b,z);
+    }
     float sway=0,bounce=0,spin=0,lift=0,clock=0;
     static constexpr float h=1.f/120;
     void trigger(Game &g){
         if(g.driving)return;
-        if(fallen){*this=BodyFX{};g.stop();return;}
+        if(recovering)return;
+        if(fallen){
+            BodyFX target;
+            target.trigger(g);
+            for(int i=0;i<13;i++){down[i]=pos[i];standing[i]=target.pos[i];}
+            recovering=true;
+            return;
+        }
         fallen=true;
         float c=cosf(g.p.yaw),s=sinf(g.p.yaw);
         auto seed=[&](int i,float x,float y,float z){
             Vec v{g.walkX+s*y,g.vertical,g.walkZ-c*y};
             pos[i]={g.p.x+c*x-s*z,g.height+y+.04f,g.p.z+s*x+c*z};
+            carContact(g,pos[i],i);
             if(g.obstacle(pos[i].x,pos[i].z)){pos[i].x=g.p.x;pos[i].z=g.p.z;}
             old[i]=pos[i]-v*h;
         };
@@ -41,12 +65,7 @@ struct BodyFX {
         seed(12,0,1.63f,-.025f);
         g.stop();
     }
-    void simulate(Game &g){
-        for(int i=0;i<13;i++){
-            Vec p=pos[i];
-            pos[i]=p+(p-old[i])*.995f+Vec{0,-9.81f*h*h,0};
-            old[i]=p;
-        }
+    void constrain(){
         auto link=[&](int i,int j,float min,float max=0){
             Vec d=pos[i]-pos[j];
             float len=d.length();
@@ -55,27 +74,42 @@ struct BodyFX {
             pos[i]=pos[i]-correction;
             pos[j]=pos[j]+correction;
         };
+        link(0,6,.188f);link(3,9,.40f);
+        link(1,7,.16f,.74f);
+        link(2,8,.20f,1.58f);
+        link(4,10,.18f,.99f);
+        for(int i:{0,6}){
+            link(i,i+3,.459f);link(i,9-i,.535f);
+            link(i,12,.70f);link(i+3,12,.319f);
+            link(i,i+1,.423f);link(i+1,i+2,.416f);
+            link(i,i+2,.35f,.838f);
+            link(i+3,i+4,.30f);link(i+4,i+5,.39f);
+            link(i+3,i+5,.27f,.685f);
+            link(i+4,i,.215f,.73f);
+        }
+    }
+    void simulate(Game &g){
+        for(int i=0;i<13;i++){
+            Vec p=pos[i];
+            pos[i]=p+(p-old[i])*.995f+Vec{0,-9.81f*h*h,0};
+            old[i]=p;
+        }
         for(int pass=0;pass<8;pass++){
-            link(0,6,.188f);link(3,9,.40f);
-            link(1,7,.16f,.74f);
-            for(int i:{0,6}){
-                link(i,i+3,.459f);link(i,9-i,.535f);
-                link(i,12,.70f);link(i+3,12,.319f);
-                link(i,i+1,.423f);link(i+1,i+2,.416f);
-                link(i,i+2,.35f,.838f);
-                link(i+3,i+4,.30f);link(i+4,i+5,.39f);
-                link(i+3,i+5,.27f,.685f);
-                link(i+4,i,.215f,.73f);
-            }
+            constrain();
             for(int i=0;i<13;i++){
-                constexpr float radius[]={.143f,.077f,.10f,.15f,.07f,.05f};
-                float floor=.04f+(i==12?.139f:radius[i%6]);
+                float floor=.04f+radius(i);
                 Vec &p=pos[i];
                 if(p.y<floor){
                     p.y=floor;
-                    if(pass==7)old[i]=old[i]+(p-old[i])*.62f;
-                    old[i].y=floor;
+                    if(pass==7){
+                        // Limit friction by the normal impulse so fast falls slide.
+                        float slip=hypotf(p.x-old[i].x,p.z-old[i].z);
+                        float friction=.68f*std::max(9.81f*h*h,old[i].y-floor);
+                        if(slip>0)old[i]=old[i]+(p-old[i])*std::min(1.f,friction/slip);
+                    }
+                    if(pass==7)old[i].y=floor;
                 }
+                carContact(g,p,i);
                 if(pass==7&&g.obstacle(p.x,p.z)){
                     p.x=old[i].x;p.z=old[i].z;
                 }
@@ -93,6 +127,30 @@ struct BodyFX {
             trigger(g);
         }
         if(fallen){
+            if(recovering){
+                rise=std::min(1.f,rise+dt/.8f);
+                float t=rise*rise*(3-2*rise);
+                Vec forward{sinf(g.p.yaw),0,-cosf(g.p.yaw)};
+                for(int i=0;i<13;i++){
+                    // Bring feet underneath first, leaning over bent knees.
+                    int part=i%6;
+                    float blend=part==2?1-(1-t)*(1-t):t;
+                    float lean=i==12?.30f:part==1?.24f:part>=3?.19f:0;
+                    pos[i]=down[i]*(1-blend)+standing[i]*blend+forward*(4*t*(1-t)*lean);
+                }
+                for(int pass=0;pass<8;pass++){
+                    constrain();
+                    for(int i=0;i<13;i++){
+                        Vec &p=pos[i];
+                        p.y=std::max(p.y,.04f+radius(i));
+                        carContact(g,p,i);
+                        if(g.obstacle(p.x,p.z)){p.x=old[i].x;p.z=old[i].z;}
+                        old[i]=p;
+                    }
+                }
+                if(rise>=1){*this=BodyFX{};g.stop();}
+                return;
+            }
             clock+=dt;
             while(clock>=h){simulate(g);clock-=h;}
             return;
