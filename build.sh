@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+mkdir -p .build "Das Spiel selbst"
+if test -x .tools/cargo/bin/rustc; then
+ export RUSTUP_HOME="$PWD/.tools/rustup" CARGO_HOME="$PWD/.tools/cargo"
+ export PATH="$CARGO_HOME/bin:$PATH"
+fi
+rustc --edition 2021 --test "Source Code/story.rs" -o .build/tests
+.build/tests
+rustc --edition 2021 -O -C panic=abort --crate-type staticlib "Source Code/story.rs" -o .build/story.a
+g++ -std=c++17 -O3 -Wall -Wextra "Source Code/main.cpp" .build/story.a $(pkg-config --cflags --libs sdl2 gl glu freetype2) -ldl -pthread -s -o "Das Spiel selbst/TheFallen"

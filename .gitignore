@@ -1,0 +1,7 @@
+.tools/
+.build/
+.directory
+.obsidian/workspace*.json
+.obsidian/plugins/
+*.bmp
+*.log
