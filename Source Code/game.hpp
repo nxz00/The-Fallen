@@ -13,13 +13,13 @@ struct Game {
     float speed=0,phase=0,amount=0,height=0,vertical=0;
     float roll=0,pitch=0,wheel=0,steering=0;
     float lateral=0,yawRate=0,rollRate=0,pitchRate=0;
-    float walkX=0,walkZ=0,impact=0;
+    float walkX=0,walkZ=0,impact=0,hitX=0,hitZ=0;
     bool solid(float x,float z)const{return roam?germany::solid(x,z):blocked(x,z);}
     bool obstacle(float x,float z)const{return solid(x,z)||quay::parked(x,z,roam);}
     bool near()const{return hypotf(vehicle.x-p.x,vehicle.z-p.z)<3.2f;}
     void stop(){
         speed=lateral=yawRate=rollRate=pitchRate=roll=pitch=steering=impact=0;
-        walkX=walkZ=phase=amount=height=vertical=0;
+        hitX=hitZ=walkX=walkZ=phase=amount=height=vertical=0;
         crouching=handbrake=false;
     }
     void travel(){
@@ -55,8 +55,9 @@ struct Game {
         walkX+=ax*blend;walkZ+=az*blend;
         vertical-=9.81f*dt;height+=vertical*dt;
         if(height<=0){vertical=0;height=0;}
-        if(footSpace(p.x+walkX*dt,p.z))p.x+=walkX*dt;else walkX=0;
-        if(footSpace(p.x,p.z+walkZ*dt))p.z+=walkZ*dt;else walkZ=0;
+        hitX=hitZ=0;
+        if(footSpace(p.x+walkX*dt,p.z))p.x+=walkX*dt;else {hitX=walkX;walkX=0;}
+        if(footSpace(p.x,p.z+walkZ*dt))p.z+=walkZ*dt;else {hitZ=walkZ;walkZ=0;}
         float pace=height>0?0:hypotf(walkX,walkZ);
         phase=remainderf(phase+pace*dt*(crouching?4.f:2.65f),6.2831853f);
         amount+=(std::min(1.f,pace/3.5f)-amount)*dt*15;

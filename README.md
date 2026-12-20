@@ -1,6 +1,6 @@
 # The Fallen
 
-**Nullfracht** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
+**Version 0.4 · Nullfracht und Kanal 09** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
 
 ![Nebelwerder](Bilder/Titel.png)
 
@@ -12,6 +12,8 @@ Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgeliefer
 
 - **G** zeigt im Hauptmenü die Figuren. **F1** zeigt die Steuerung.
 - **Enter** startet den kurzen Prolog. Folge dem gelben Ziel. Am Ende wählst du mit **1** oder **2**.
+- **Enter** nach dem Prolog führt nach Bremen. **B** im Hauptmenü springt direkt zu Maras Variante. Gehe zu den Markierungen und drücke **X**. **Enter** blättert weiter.
+- **Z** lässt die Figur zu Fuß stürzen und wieder aufstehen. Probiere es im Sprung. **T** in der freien Fahrt startet eine Zeitfahrt in der nächsten Stadt und bricht sie bei erneutem Drücken ab.
 - **F** im Hauptmenü startet die freie Fahrt. **M** öffnet die Deutschlandkarte. Mit **← / →** ein Ziel wählen und mit **Enter** reisen oder mit **M** zur Fahrt zurückkehren. **1 / 2 / 3** wechseln die Figur.
 - **WASD** bewegt oder lenkt, **Maus** dreht zu Fuß, **Shift** sprintet, **E** wechselt zwischen Gehen und Fahren.
 - **Strg** duckt die Figur. Die **Leertaste** löst zu Fuß einen Sprung aus und zieht im Wagen die Handbremse. **L** schaltet die Scheinwerfer. Vor dem Aussteigen anhalten.
@@ -19,7 +21,9 @@ Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgeliefer
 - **F2** schaltet Lite und Plus um. **F3** blendet die Anzeige aus, **F4** wechselt die Dämmerung, **F11** schaltet Vollbild um.
 - **Esc** pausiert, danach öffnet **H** das Hauptmenü und **Q** beendet das Spiel. **R** startet den Prolog neu.
 
-![Spiel](Bilder/Spiel.png)
+![Rösterei 17 in Bremen](Bilder/Bremen.jpg)
+
+Die Rösterei und das Berliner Funkhaus lassen sich mit `./blender.sh --welt` öffnen. Nach dem Speichern überträgt `./blender.sh --export` die Änderungen ins Spiel. Danach das Spiel neu starten.
 
 ![Franklin Salgado, Niko Orlow und Mara Voss](Bilder/Figuren.jpg)
 

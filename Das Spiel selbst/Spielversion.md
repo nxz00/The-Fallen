@@ -4,8 +4,8 @@ tags: [the-fallen]
 ---
 # Lokale Spielversion
 
-**Nullfracht** ist in Version 0.3 ein Einzelspieler-Prototyp für Linux. Der Ordner enthält nach dem Bauen die ausführbare Datei `TheFallen`. Starte über das Skript im darüberliegenden Projektordner, siehe [[Schnellstart]].
+**Nullfracht** ist in Version 0.4 ein Einzelspieler-Prototyp für Linux. Der Ordner enthält nach dem Bauen die ausführbare Datei `TheFallen`. Starte über das Skript im darüberliegenden Projektordner, siehe [[Schnellstart]].
 
 Beide Grafikprofile gehören zum selben Spiel. Du kannst dieselbe Straße mit demselben Ziel unter beiden Einstellungen abfahren. Siehe [[System und Grafik]].
 
-Die Geschichte spielt im fiktiven Hamburger Hafenviertel Nebelwerder. Die freie Erkundung bietet eine schematische Testwelt für [[Deutschland]] mit 16 Landeshauptstädten. Die vollständige Kampagne, detaillierte Regionen, spätere DLCs und öffentliche Server sind Ausbauziele. Den jeweiligen Stand dokumentieren die [[Änderungen]].
+Die Geschichte beginnt im fiktiven Hamburger Hafenviertel Nebelwerder und führt über Bremen nach Berlin. Die freie Erkundung bietet eine schematische Testwelt für [[Deutschland]] mit 16 Landeshauptstädten. Die vollständige Kampagne, detaillierte Regionen, spätere DLCs und öffentliche Server sind Ausbauziele. Den jeweiligen Stand dokumentieren die [[Änderungen]].

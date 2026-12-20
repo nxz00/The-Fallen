@@ -15,3 +15,6 @@ g++ -std=c++17 -O2 Tests/physics.cpp .build/story.a -o .build/physics
 .build/physics
 g++ -std=c++17 -O1 Tests/world.cpp -o .build/world-test
 .build/world-test
+g++ -std=c++17 -O2 Tests/ragdoll.cpp .build/story.a -o .build/ragdoll
+.build/ragdoll
+"./Das Spiel selbst/TheFallen" --test

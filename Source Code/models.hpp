@@ -110,7 +110,10 @@ inline void patch(Frame f,int c,V a,V b,V d,V e){
     emit(c,f.apply(a),f.apply(d),f.apply(e));
 }
 }
-inline void person(int id,float phase,float amount,float crouch=0){
+// 0 complete model (including export), -1 cached base, 10 loose accessories,
+// 1..8 articulated limb segments (four per side), 9 torso and head.
+inline void person(int id,float phase,float amount,float crouch=0,int part=0,float sway=0,float bounce=0){
+    bool full=part<=0, loose=part==0||part==10||part==9;
     using namespace fallen_mesh;
     begin();
     const bool mara=id==0,niko=id==1,frank=id==2;
@@ -128,8 +131,10 @@ inline void person(int id,float phase,float amount,float crouch=0){
     for(float s:{-1.f,1.f}){
         float swing=stride*s,fold=.83f*std::fmax(0.f,-s*std::cos(phase)*amount);
         Frame leg=pelvis.joint({s*.094f,.936f,0},bend+swing+.08f*amount);
-        sculpt(leg,jeans,{{-.453,.064,.073},{-.41,.07,.078,-.009},{-.38,.069,.076},{-.31,.074,.08},{-.22,.085,.097,-.006},{-.14,.091,.114},{-.04,.097,.118},{.04,.086,.099}});
+        int first=s<0?1:5;
+        if(full||part==first)sculpt(leg,jeans,{{-.453,.064,.073},{-.41,.07,.078,-.009},{-.38,.069,.076},{-.31,.074,.08},{-.22,.085,.097,-.006},{-.14,.091,.114},{-.04,.097,.118},{.04,.086,.099}});
         Frame shin=leg.joint({0,-.423f,0},-2*bend-.16f*amount-fold);
+        if(full||part==first+1){
         sculpt(shin,jeans,{{-.371,.062,.066},{-.347,.064,.069},{-.338,.057,.061},{-.3,.06,.062},{-.24,.059,.067,.008},{-.159,.072,.084,.013},{-.108,.073,.085,.01},{-.05,.067,.07},{.015,.068,.071}});
         sculpt(shin,shade(jeans,.73f),{{-.366,.067,.069},{-.352,.067,.071}});
         Frame shoe=shin.joint({0,-.416f,0},bend-swing+.08f*amount+fold*.61f);
@@ -137,9 +142,15 @@ inline void person(int id,float phase,float amount,float crouch=0){
         sculpt(shoe,shoes,{{-.067,.065,.146,-.047},{-.051,.065,.147,-.046},{-.03,.061,.141,-.041},{-.02,.058,.132,-.035},{.015,.058,.085,.002},{.062,.056,.069,.009},{.079,.054,.064,.007}},16);
         for(int j=0;j<4;j++)box(shoe,0x211e21,0,.002+j*.009,-.107+j*.012,.065,.004,.009);
         box(shoe,0x211c1c,0,.038,.083,.018,.062,.009);
+        if(mara)box(shin,0x242a34,0,-.28,.071,.032,.05,.009);
+        }
         float angle=-swing*.82f-.1f+crouch*.44f;
         Frame arm=body.joint({s*shoulder,.443f,0},angle);
+        if(full||part==first+2){
         sculpt(arm,coat,{{-.32,.055,.064,0,s*.049f},{-.284,.06,.063,0,s*.044f},{-.259,.063,.071,0,s*.045f},{-.246,.062,.067,0,s*.043f},{-.16,.072,.081,0,s*.039f},{-.07,.078,.092,0,s*.023f},{.009,.073,.088},{.044,.053,.066,0,-s*.014f},{.066,.031,.034,0,-s*.022f}});
+        if(mara)patch(arm,0xe3aa74,{-.05,-.199,.068},{.014,-.195,.078},{.014,-.180,.08},{-.05,-.184,.069});
+        }
+        if(full||part==first+3){
         Frame wrist=arm.joint({s*.049f,-.296f,0},.36f+.63f*amount+.37f*crouch);
         sculpt(wrist,coat,{{-.25,.046,.048},{-.215,.044,.052},{-.19,.049,.057},{-.172,.047,.054},{-.121,.057,.063},{-.066,.061,.07},{-.031,.055,.064},{.012,.059,.063}});
         sculpt(wrist,trim,{{-.254,.047,.05},{-.22,.048,.054}});
@@ -151,17 +162,20 @@ inline void person(int id,float phase,float amount,float crouch=0){
             sculpt(wrist,skin,{{-len,.007,.007,z,-s*.019f},{-.383,.011,.01,z,-s*.005f},{-.352,.014,.009,z,.004f*s}},6);
         }
         oval(wrist,skin,-s*.013,-.342,-.045,.013,.036,.014);
-        if(mara){
-            patch(arm,0xe3aa74,{-.05,-.199,.068},{.014,-.195,.078},{.014,-.180,.08},{-.05,-.184,.069});
-            box(shin,0x242a34,0,-.28,.071,.032,.05,.009);
         }
     }
+    if(full||part==9){
     sculpt(pelvis,jeans,{{.846,.145,.093},{.913,.187,.134,.009},{.978,.172,.12},{1.024,.152,.106}},16);
     float waist=mara?.145f:.172f,chest=mara?.178f:.205f;
     sculpt(body,coat,{{-.009,.186,.139},{.025,.193,.149},{.073,.18,.129},{.149,waist,.119},{.218,waist+.007f,.124},{.304,chest,.143,-.007},{.367,chest+.012f,.149,-.008},{.409,shoulder+.012f,.134},{.46,shoulder,.113},{.49,shoulder-.034f,.096},{.516,.085,.069}},16);
+    }
+    if(niko&&loose){
+        Frame hem=body.joint({},sway*.35f);
+        sculpt(hem,coat,{{-.205,.23,.166,.024},{-.13,.217,.151,.018},{-.05,.204,.149},{.024,.195,.152},{.111,.176,.129}},16);
+        box(hem,trim,0,-.074,.171,.006,.245,.006);
+    }
+    if(full||part==9){
     if(niko){
-        sculpt(body,coat,{{-.205,.23,.166,.024},{-.13,.217,.151,.018},{-.05,.204,.149},{.024,.195,.152},{.111,.176,.129}},16);
-        box(body,trim,0,-.074,.171,.006,.245,.006);
         for(float s:{-1.f,1.f}){
             for(int j=0;j<3;j++)oval(body,0x71624e,.043*s,.033+j*.083,-.146+j*.009,.008,.008,.005,6);
         }
@@ -186,7 +200,10 @@ inline void person(int id,float phase,float amount,float crouch=0){
             loft(strap,0x292329,{{.133,.02,.121},{.349,.024,.151},{.458,.022,.112},{.495,.021,.082}});
             box(strap,0xab8b62,0,.36,-.154,.034,.044,.008);
         }
-        auto pack=body.joint({0,.256,.158},0);
+    }
+    }
+    if(mara&&loose){
+        auto pack=body.joint({0,.256f+bounce,.158f},sway*.18f);
         loft(pack,0x323336,{{-.195,.12,.064},{-.174,.155,.084},{.091,.15,.091},{.147,.133,.079},{.162,.094,.069}},.78f);
         loft(pack,0x75503d,{{.024,.152,.094},{.109,.152,.095},{.139,.137,.085}},.84f);
         box(pack,0x24262b,0,-.084,.093,.249,.143,.032);
@@ -199,6 +216,7 @@ inline void person(int id,float phase,float amount,float crouch=0){
         }
     }
     Frame head=body.joint({0,.564f,-.024f},.23f*crouch+.062f*amount);
+    if(full||part==9){
     float jaw=mara?.053f:niko?.077f:.069f;
     sculpt(head,skin,{{.004,.027,.039,-.068},{.016,jaw*.72f,.063,-.052},{.044,jaw,.088,-.028},{.072,.083,.101,-.017},{.099,.089,.111,-.009},{.125,.088,.109,-.004},{.139,.092,.116,-.005},{.177,.089,.113},{.208,.077,.096},{.229,.042,.06}},16);
     for(float s:{-1.f,1.f}){
@@ -230,11 +248,19 @@ inline void person(int id,float phase,float amount,float crouch=0){
         }
         for(float s:{-1.f,1.f})oval(head,0x6e625d,s*.087,.157,-.011,.012,.022,.066);
     }else{
-        Frame tail=head.joint({0,.173,.103},-.14f*amount*(1+sin(phase*2)));
-        sculpt(tail,hair,{{-.258,.009,.014,.102},{-.213,.021,.022,.102},{-.137,.043,.04,.078},{-.041,.051,.045,.052},{.018,.04,.037,.035},{.046,.029,.026,.008}});
         oval(head,0x281f26,0,.182,.123,.048,.045,.034);
         for(float s:{-1.f,1.f})oval(head,hair,s*.077,.142,-.063,.013,.058,.027);
         for(int j=-3;j<=3;j++)oval(head,shade(0x5c332a,.9f-.03f*j),.021*j,.193-.002*j*j,-.006,.026,.052,.11);
+    }
+    }
+    if(mara&&loose){
+        Frame tail=head.joint({0,.173,.103},sway-.14f*amount*(1+sin(phase*2)));
+        sculpt(tail,hair,{{-.258,.009,.014,.102},{-.213,.021,.022,.102},{-.137,.043,.04,.078},{-.041,.051,.045,.052},{.018,.04,.037,.035},{.046,.029,.026,.008}});
+    }
+    if(frank&&part==10){
+        Frame flap=body.joint({.115,.05,.099},sway-.12f);
+        box(flap,trim,0,-.061,0,.068,.142,.017);
+        box(flap,0xd3a963,0,-.109,.011,.029,.017,.007);
     }
     end();
 }

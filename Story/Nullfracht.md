@@ -5,7 +5,7 @@ tags: [the-fallen]
 # Nullfracht
 
 > [!warning] Spoiler
-> Die Aufgaben und die beiden Schlussbilder sind spielbar. Die Hintergründe, Dialoge und Folgekapitel sind Drehbuchentwürfe.
+> Der Prolog und eine Kurzfassung der Folgekapitel sind spielbar. [[Kanal 09]] beschreibt die aktuelle Handlung. Die Entwürfe unten enthalten auch verworfene Varianten.
 
 ## Der Prolog in Hamburg-Nebelwerder
 

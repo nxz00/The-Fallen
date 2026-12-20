@@ -177,7 +177,7 @@ inline void tile(int i,int j,bool high){
     glBegin(GL_TRIANGLES);
     if(n>=0){
         if(n==0)p.seed=912391;
-        p.roads();
+        p.roads(n==15?0:n==3?1:-1);
     }
     p.flat(0x788056,-128,128,-.06f,-128,128);
     if(n<0)p.flat(0x544f68,-6,6,0,-6,6);

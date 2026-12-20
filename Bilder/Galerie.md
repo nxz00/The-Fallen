@@ -37,3 +37,21 @@ Mit **F4** die kühlere Lichtstimmung wählen und mit **L** das Licht am eigenen
 ![[Bilder/Steuerung.jpg|950]]
 
 Die Übersicht ist mit **F1** abrufbar. Details stehen in [[Tasten]].
+
+## Die Nachtschicht
+
+![[Bilder/Bremen.jpg|950]]
+
+Mara an der Rösterei 17 in Bremen.
+
+![[Bilder/Berlin.jpg|950]]
+
+Franklin vor dem Funkhaus 09 in Berlin.
+
+![[Bilder/Sturz.jpg|950]]
+
+Sturz mit aktivierter Ragdoll-Physik.
+
+![[Bilder/Zeitfahrt.jpg|950]]
+
+Erstes Tor der Zeitfahrt in der freien Erkundung.

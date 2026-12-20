@@ -1,5 +1,6 @@
 #pragma once
 #include <GL/gl.h>
+#include "sites.hpp"
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
@@ -238,7 +239,7 @@ struct Port{
             }
         }
     }
-    void roads(){
+    void roads(int site=-1,bool blocks=true){
         flat(0x544f68,-104,104,0,-104,104);
         for(int k=0;k<2;k++){
             side=k;
@@ -252,8 +253,13 @@ struct Port{
                 }
             }
         }
-        for(int i=-80;i<=80;i+=32)for(int j=-80;j<=80;j+=32){
-            x=i;z=j;block();
+        if(blocks)for(int i=-80;i<=80;i+=32)for(int j=-80;j<=80;j+=32){
+            x=i;z=j;
+            if(site>=0&&i==-16&&j==-16&&sites::assets.good){
+                side=0;
+                flat(0x958882,-10,10,.08,-10,10);
+                sites::site(site,x,z);
+            }else block();
         }
         x=z=0;side=0;
     }

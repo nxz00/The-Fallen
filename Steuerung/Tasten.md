@@ -50,3 +50,16 @@ Zum Springen zuerst **Strg** loslassen. Falls **E** beim Aussteigen keine Wirkun
 Der Fortschritt geht beim Neustart und bei der Rückkehr zum Hauptmenü verloren. Im Storymodus brauchen die Zielringe keine Aktionstaste. Zum Zurückholen von Nikos Wagen musst du mit **E** einsteigen.
 
 [[Spielablauf]] · [[Schnellstart]] · [[Start]]
+
+## Bremen, Berlin und freie Fahrt
+
+| Aktion | Eingabe |
+|---|---|
+| Nach dem Hamburger Schlussbild weiterspielen | Enter |
+| Im Hauptmenü mit Mara in Bremen einsteigen | B |
+| Spur im Umkreis von drei Metern untersuchen | Zu Fuß X, dann Enter oder X |
+| Zeugin warnen oder Anton antworten | 1 oder 2, danach Enter für Berlin |
+| Stürzen und wieder aufstehen | Jeweils Z zu Fuß |
+| Zeitfahrt in der nächsten Stadt starten oder abbrechen | T in der freien Fahrt |
+
+Die Zeitfahrt versetzt dich zum Start im Auto. Fahre die sechs Tore in Reihenfolge ab. Die Bestzeit bleibt bis zur Rückkehr ins Hauptmenü oder zum Neustart des Prologs erhalten. Während einer Mission oder Zeitfahrt sind Schnellreise und Figurenwechsel gesperrt.

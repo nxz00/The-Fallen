@@ -10,6 +10,7 @@ tags: [the-fallen]
 3. [[003 - Grafik]] → [[Modelle]]
 4. [[004 - Physik und Spielwelt]] → [[Deutschland]] und [[Drei Perspektiven]]
 5. [[005 - Arbeitsweise und Blender]] → [[Modelle]]
+6. [[006 - Open World und Physik]] → [[Kanal 09]]
 
 Für weitere Wünsche im Ordner **Prompts** eine fortlaufend nummerierte Notiz anlegen, hier verlinken und bei der Umsetzung den Eintrag in [[Änderungen]] ergänzen. Der Ordner erfasst neue Chats nicht automatisch.
 

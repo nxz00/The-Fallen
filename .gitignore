@@ -5,3 +5,5 @@
 .obsidian/plugins/
 *.bmp
 *.log
+
+*.blend[0-9]*

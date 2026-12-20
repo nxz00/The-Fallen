@@ -201,20 +201,22 @@ struct Sun {
         GLuint p=glCreateProgram();glAttachShader(p,v);glAttachShader(p,f);glLinkProgram(p);
         GLint ok;glGetProgramiv(p,GL_LINK_STATUS,&ok);return ok?p:0;
     }
-    void pass(GLuint id,GLuint tex,float x,float y,float z){
-        glDisable(GL_DEPTH_TEST);glDisable(GL_FOG);
+    void pass(GLuint id,GLuint tex,float x,float y,float z,bool sky=false){
+        if(sky){glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);glDepthMask(GL_FALSE);}
+        else glDisable(GL_DEPTH_TEST);
+        glDisable(GL_FOG);
         glUseProgram(id);glBindTexture(GL_TEXTURE_2D,tex);
         glUniform3f(glGetUniformLocation(id,"settings"),x,y,z);
-        glBegin(GL_QUADS);glVertex2f(-1,-1);glVertex2f(1,-1);glVertex2f(1,1);glVertex2f(-1,1);glEnd();
+        glBegin(GL_QUADS);glVertex3f(-1,-1,1);glVertex3f(1,-1,1);glVertex3f(1,1,1);glVertex3f(-1,1,1);glEnd();
+        if(sky){glDepthFunc(GL_LESS);glDepthMask(GL_TRUE);}
         glUseProgram(0);glBindTexture(GL_TEXTURE_2D,0);
     }
-    bool sky(float yaw,bool blue,float time,bool high){
+    bool prepare(bool high){
         init();if(!shader)return false;
         shader=(!high&&lite)?lite:full;
         auto &skyPass=high?clouds:cheap;
         if(!skyPass)skyPass=program(high?cloudFragment:simpleSky);
-        if(!skyPass)return false;
-        pass(skyPass,noise,yaw,blue,time);return true;
+        return skyPass!=0;
     }
     void finish(bool high,bool blue){
         if(!shader||!high)return;

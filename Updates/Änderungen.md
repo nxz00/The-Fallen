@@ -79,3 +79,19 @@ Messung ohne VSync im versteckten Fenster auf dem Pentium 2020M mit Intel HD Gra
 **60 FPS sind auf diesem Laptop nicht durchgehend erreicht.** Lite ist die empfohlene Einstellung. Die höhere Qualität von Plus kostet vor allem bei der Beleuchtung und der Nachbearbeitung Zeit. Die automatische Messung ersetzt keine manuelle Prüfung aller Tasten.
 
 [[004 - Physik und Spielwelt]] · [[Spieltest]] · [[Modelle]]
+
+## 0.4 · Die Nachtschicht
+
+- Die Entscheidung aus [[Nullfracht]] bestimmt, wer in Bremen ermittelt. Acht Stationen, Lesepausen und zwei neue Schlussbilder führen durch [[Kanal 09]].
+- [[Modelle|Blender 5.3.1]] exportiert die Rösterei mit 5.540 und das Funkhaus mit 6.599 Dreiecken. Der erneute Export aus der gespeicherten Szene war bytegleich. Die beiden Häuser ersetzen generische Blöcke in der bestehenden Welt. Die Kartengrenzen bleiben gleich.
+- [[Spielablauf|Stürze und Zeitfahrten]] funktionieren über die neuen [[Tasten]]. Die Kamera lässt sich zum Mast hochschwenken. Hamburger Häuser außerhalb des Blickfelds werden beim Zeichnen übersprungen. Der Himmel wird nur in der sichtbaren Tiefe gezeichnet.
+- Der Build prüft Physik, 133.000 Kacheln, beide Einstiege in Bremen, Zielpositionen und Tore. Der Missionstest setzt die Figur direkt an die neuen Ziele. Die [[Galerie]] zeigt Bilder aus dem Grafiktest.
+
+### Vergleich auf Intel HD Graphics 2500 mit Mesa
+
+| Profil | 0.3 FPS | 0.4 FPS | 0.4 Bildzeit p95 |
+|---|---:|---:|---:|
+| Lite, 864 × 486 | 42,1 | 53,2 | 26,19 ms |
+| Plus, 1280 × 720 | 18,6 | 20,5 | 51,02 ms |
+
+Je ein Durchlauf der Hamburger Testsequenz pro Version und Profil. Die Last des Rechners beeinflusst die Messung. Die später aufgenommenen Stadtbilder sind außerhalb der Zeitmessung. Stabile 60 FPS und die Leistung auf einer GTX 1060 sind offen.

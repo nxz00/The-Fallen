@@ -87,7 +87,7 @@ inline void map(float x,float z,float yaw,float tx,float tz,float t){
         glVertex2f(dx-r,dy);glVertex2f(dx,dy-r);glVertex2f(dx+r,dy);glVertex2f(dx,dy+r);r=5;
     }
     glEnd();
-    glPushMatrix();glTranslatef(131+x*.89f,589+z*.89f,0);glRotatef(yaw*57.29578f,0,0,1);
+    glPushMatrix();glTranslatef(131+std::clamp(x,-94.f,94.f)*.89f,589+std::clamp(z,-94.f,94.f)*.89f,0);glRotatef(yaw*57.29578f,0,0,1);
     color(ivory);glBegin(GL_TRIANGLES);glVertex2f(0,-10);glVertex2f(7,7);glVertex2f(-7,7);glEnd();glPopMatrix();
 }
 }
@@ -135,6 +135,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         group(650,171,"AM STEUER","W / S    Gas, Bremse und Rückwärtsgang|A / D    Lenken        Leertaste    Handbremse|L    Scheinwerfer        E    Aussteigen im Stand|");
         group(84,332,"KAMERA","V    Abstand wechseln        C halten    Rückblick|Pos1    Neigung zurücksetzen|F3    Anzeige        F4    Dämmerung wechseln|F2    Grafikprofil        F11    Vollbild|");
         group(650,332,"SPIEL","Esc    Pause        R    Prolog neu starten|Pause    H    Hauptmenü        Q    Beenden|Freie Fahrt    1 / 2 / 3    Figur wechseln|M    Reisekarte        Pfeile und Enter    Reise|");
+        txt(84,519,16,"Z   Stürzen / Aufstehen       X   Spur prüfen       T   Zeitfahrt starten / abbrechen       B   Kapitel 2 im Hauptmenü",orange);
         button(84,582,"F1    Zurück",154);
     }else if(mode==0){
         rect(72,322,56,4,orange);
@@ -142,7 +143,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         txt(69,402,69,"THE",orange,-3);
         txt(62,505,134,"FALLEN",ivory,-7);
         txt(74,552,21,"PROLOG   /   NULLFRACHT",ivory,2);
-        button(74,603,"ENTER    Nullfracht",209);
+        button(74,603,"ENTER    Nullfracht",209);button(509,603,"B    Kapitel 2",165);
         button(304,603,"F    Freie Fahrt",187);txt(75,687,16,"G    Figuren         F1    Steuerung");
     }else if(mode==6){
         txt(70,94,15,"FREIE FAHRT    /    TESTKARTE",orange,2);
@@ -165,12 +166,24 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         rect(903+x/256*2,161+z/256*1.28f,8,8,0x47eed1);
         txt(590,661,14,"Türkis   Deine Position       Orange   Reiseziel",muted);
     }else if(mode==1){
-        if(roam){
+        if(episode.active()){
+            auto step=episode.step();
+            auto hub=germany::hubs[selection];
+            int meters=int(ceilf(hypotf(tx-x,tz-z)));
+            rect(36,34,495,150,ink,.91);rect(36,34,5,150,orange);
+            std::string name=episode.race()?"ZEITFAHRT   /   "+std::to_string(episode.gate+1)+" von 6     "+std::to_string(int(episode.elapsed*10)/10)+" s":
+                (episode.beat<4?std::string("02    BREMEN    /    ")+(episode.branch?"NIKO":"MARA"):"03    BERLIN    /    FRANKLIN");
+            txt(55,64,15,name,orange);
+            txt(55,97,23,step.mission);txt(55,127,16,step.line,muted);
+            txt(55,161,15,episode.race()?"T   Abbrechen":driving?"Anhalten und mit E aussteigen":meters<=3?"X   Untersuchen":"Folge der Markierung",orange);
+            map(x-hub.i*256,z-hub.j*256,yaw,tx-hub.i*256,tz-hub.j*256,t);
+            rect(36,455,190,36,ink,.9f);txt(49,479,15,"ZIEL   "+std::to_string(meters)+" m",orange);
+        }else if(roam){
             auto h=germany::hubs[selection];
             rect(36,34,441,119,ink,.88f);
             txt(55,64,15,"FREIE FAHRT   /   "+std::string(stage==0?"MARA":stage==1?"NIKO":"FRANKLIN"),orange);
             txt(55,100,24,std::string(h.name)+"   "+std::to_string(int(hypotf(x-h.i*256,z-h.j*256)))+" m");
-            txt(55,132,15,"M   Karte & Schnellreise       1 / 2 / 3   Figur",muted);
+            txt(55,132,15,"M   Karte     1 / 2 / 3   Figur     T   Zeitfahrt",muted);
             float u=remainderf(x,256),v=remainderf(z,256);
             if(germany::town(roundf(x/256),roundf(z/256))>=0)map(u*.76f,v*.76f,yaw,0,0,t);
             else{
@@ -193,7 +206,14 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         txt(49,479,15,"ZIEL   "+std::to_string(int(std::round(std::hypot(tx-x,tz-z))))+" m",orange);
         txt(198,479,15,"N");
         }
-        if(driving||nearCar){
+        if(episode.finish>0){
+            rect(368,192,544,62,ink,.92);
+            auto seconds=[](float n){return std::to_string(int(n)) + "," + std::to_string(int(n*10)%10)+" s";};
+            txt(398,232,21,"Ziel    "+seconds(episode.elapsed)+"      Bestzeit    "+seconds(episode.record),orange);
+        }
+        if(body.fallen){
+            rect(529,615,222,46,ink,.91);txt(558,646,18,"Z    Aufstehen",orange);
+        }else if(driving||nearCar){
             rect(545,616,190,44,ink,.89f);
             txt(565,645,17,driving?(fabs(speed)>=2?"Abbremsen":"E    Aussteigen"):"E    Einsteigen");
         }
@@ -208,6 +228,41 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
     }else if(mode==2){
         txt(78,245,18,roam?"FREIE FAHRT":"NULLFRACHT",orange,3);txt(74,335,76,"PAUSE");
         button(78,394,"ENTER    Weiter",200);txt(78,491,20,"R    Prolog neu starten");txt(78,538,20,"Q    Beenden");txt(78,585,20,"H    Hauptmenü");txt(78,632,20,"F1    Steuerung");
+    }else if(mode==12){
+        struct Note{const char *title,*line,*reply;};
+        static const Note notes[]={
+            {"Die Kerbe","Lagerhalterin: Ich habe jede Marke selbst gefeilt. Die hier gab es zweimal.",
+             "Mara: Zwei Männer auf einer Nummer? Zeigen Sie mir die Kiste."},
+            {"Der zweite Boden","Unter dem Reserverad klebt eine Quittung. Zwei Kindersitze, bar bezahlt.",
+             "Niko: Mein Bruder hat nicht mal einen Führerschein. Wer fuhr seinen Wagen?"},
+            {"Probe 17","Zwischen den Bohnen steckt ein Filmstreifen. Auf dem Rand steht ein Datum.",
+             "Die Aufnahme entstand drei Wochen nach Antons angeblichem Tod."},
+            {"Auf dem Rücksitz","Das Mädchen hält eine Kassette ans Fenster. Der Fahrer trägt Antons Ring.",
+             "Auf der Rückseite steht in Kinderschrift: Für Onkel Niko. Am Nordtor."},
+            {"Die Aufnahme","Anton: Wenn ihr mich hört, nehmt in Berlin den kleinen Sender vom Netz.",
+             "Franklin: Ich kenne die Frequenz. Auf der haben wir früher Preise verhandelt."},
+            {"Zwei Sekunden","Franklin klemmt den Sender ab. Zwei Sekunden später hört er die Adresse wieder.",
+             "Der Außensender war nur ein Echo. Das Original kommt vom Funkhaus."},
+            {"Rückkanal","Unter dem Mast blinkt eine zweite Leitung. Eine Frau flüstert Franklins Namen.",
+             "Stimme: Lass das Kabel drin. Komm allein zur Kreuzung im Westen."},
+            {"Die Zeugin","Mutter: Die Löhne waren Köder. Wer das Geld abhebt, verrät seine Adresse.",
+             "Franklin: Die erste Überweisung kam von mir. Ich dachte, ich helfe euch."}};
+        auto n=notes[episode.beat?episode.beat+1:episode.branch];
+        txt(78,187,17,episode.beat<4?"BREMEN    /    RÖSTEREI 17":"BERLIN    /    KANAL 09",orange,2);
+        txt(76,272,54,n.title);txt(78,330,21,n.line);txt(78,371,21,n.reply,muted);
+        button(78,450,episode.beat==3?"ENTER    Weiter nach Berlin":"ENTER    Weiter",284);
+    }else if(mode==9){
+        txt(78,187,17,"03    /    BERLIN     +     KANAL 09",orange,2);
+        txt(76,272,58,"Die letzte Leitung");
+        txt(78,330,21,"Die Adresse auf dem Band ist eine Falle. Anton meldet sich zum ersten Mal.");
+        txt(78,369,21,episode.branch?"Der Käufer hört mit. Niko hat noch das Geld.":"Die Presse wartet auf deinen Beweis. Maras Name ist schon bekannt.");
+        button(78,440,"1    Zeugin warnen",220);button(320,440,"2    Anton antworten",244);
+    }else if(mode==10||mode==11){
+        txt(78,211,18,"ENDE    /    KANAL 09",orange,2);
+        txt(76,300,58,mode==10?"Drei leere Stühle":"Die Stimme");
+        txt(78,360,21,mode==10?"Die Wohnung ist leer, als die Männer eintreffen. Mutter und Kind sind in Sicherheit.":"Anton flüstert einen Namen. Niko erkennt den Buchhalter seines eigenen Clubs.");
+        txt(78,400,21,mode==10?"Auf dem Küchentisch liegt eine vierte Schichtmarke. Sie gehört Franklin.":"Dann klickt es in der Leitung. Die falsche Adresse hat niemanden getäuscht.");
+        button(78,475,"ENTER    Freie Fahrt in Berlin",295);
     }else if(mode==3){
         txt(78,208,18,"MARA    /    NIKO    /    FRANKLIN",orange,2);
         txt(74,286,61,"AM KAI");
@@ -221,7 +276,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         txt(74,308,61,mode==4?"DIE NAMEN":"DER PREIS");
         txt(78,365,22,mode==4?"Am Morgen kennt die ganze Stadt die Namen der Vermissten.":"Niko hat das Geld für die Suche. Der Käufer hat die einzige Kopie.");
         txt(78,402,22,mode==4?"Auf Maras Telefon blinkt eine Nachricht. »Wir wissen, wer du bist.«":"Am Abend ist das Konto der Nachtschicht gelöscht.");
-        button(78,471,"ENTER    Erneut spielen",244);
+        button(78,471,"ENTER    Nach Bremen",244);
     }
     glColor3f(1,1,1);
 }

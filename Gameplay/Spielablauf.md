@@ -35,3 +35,13 @@ Das Fahrmodell berechnet die Kräfte an Vorder- und Hinterachse auf ebener Fahrb
 Zu Fuß brauchen Anlaufen und Abstoppen etwas Zeit. Ein Sprung behält den Schwung aus dem Anlauf, in der Luft kannst du nur begrenzt nachsteuern. Wenn du dich duckst, gehst du langsamer und kannst erst nach dem Aufstehen springen.
 
 [[Tasten]] · [[Drei Perspektiven]]
+
+## Die Nachtschicht
+
+Nach dem ersten Schlussbild bringt dich Enter nach Bremen. Alternativ startet B im Hauptmenü direkt mit Mara. Nähere dich dem gelben Ring zu Fuß, drücke X und lies die Spur. Nach der Kassette übernimmt Franklin in Berlin. Die letzte Entscheidung führt über Enter zurück in die freie Fahrt. [[Kanal 09]] verrät beide Ausgänge.
+
+## Stürze und Zeitfahrt
+
+Sprinte mit Umschalt frontal auf eine Wand zu. Triffst du sie mit über 6 m/s senkrechter Geschwindigkeit, stürzt die Figur. Z löst denselben Zustand auch im Sprung aus. Erneut Z stellt die Figur auf. Die Simulation verwendet 13 verbundene Punkte und 120 Schritte pro Sekunde. Bei engem Wandkontakt können Körperteile in die Kulisse ragen. Rucksack, Zopf und Teile der Oberbekleidung schwingen bei Bewegung nach.
+
+Mit T startet in der nächstgelegenen Stadt ein Rundkurs mit sechs Toren. Die Uhr läuft ab dem Start und stoppt während der Pause. Vergleiche die Zeit einer sauberen Kurvenfahrt mit einem Versuch mit Handbremse. T bricht die Fahrt ab.

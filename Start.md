@@ -5,7 +5,9 @@ tags: [the-fallen]
 ---
 # The Fallen
 
-**Hamburg · Nebelwerder · Prolog „Nullfracht“**
+**0.4 · Hamburg, Bremen und Berlin**
+
+Mit **B** direkt nach Bremen oder mit **Enter** in Hamburg beginnen. [[Kanal 09]] enthält Spoiler. [[Galerie]] zeigt die neuen Schauplätze.
 
 Am Hafen wird eine Ladung gelöscht, die laut Frachtbuch nie an Bord war. Mara Voss schmuggelt das Paket, Niko Orlow sucht seinen Bruder und Franklin Salgado vermittelt für ein Kartell. Was verbindet die drei?
 
