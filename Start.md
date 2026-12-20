@@ -7,7 +7,7 @@ tags: [the-fallen]
 
 **Hamburg · Nebelwerder · Prolog „Nullfracht“**
 
-Am Hafen wird eine Ladung gelöscht, die laut Frachtbuch nie an Bord war. Eine Schmugglerin, ein Autodieb und ein ehemaliger Kartellbuchhalter haben jeweils ein Stück der Wahrheit.
+Am Hafen wird eine Ladung gelöscht, die laut Frachtbuch nie an Bord war. Mara Voss schmuggelt das Paket, Niko Orlow sucht seinen Bruder und Franklin Salgado vermittelt für ein Kartell. Was verbindet die drei?
 
 > [!tip] Zum ersten Mal hier?
 > Fang mit [[Schnellstart]] an. Die [[Tasten]] kannst du beim Spielen offen lassen. Für einen Durchlauf ohne Spoiler überspringe erst einmal den Bereich Geschichte.
@@ -16,7 +16,7 @@ Am Hafen wird eine Ladung gelöscht, die laut Frachtbuch nie an Bord war. Eine S
 
 ## Spielen und testen
 
-**Enter** startet die Geschichte in Hamburg. Mit **F** erkundest du die vereinfachte Deutschlandkarte. Drücke dort **M**, um zu einer der 16 Landeshauptstädte zu reisen.
+**G** zeigt die Figuren, **F1** die Steuerung. **Enter** startet die Geschichte in Hamburg. Mit **F** erkundest du die vereinfachte Deutschlandkarte. Drücke dort **M**, um zu einer der 16 Landeshauptstädte zu reisen.
 
 - [[Spielversion]] · [[Spielablauf]] · [[Galerie]]
 - [[System und Grafik]] · [[Spieltest]] · [[Fehler melden]]

@@ -7,11 +7,17 @@ tags: [the-fallen, welt]
 > [!info] Spielbarer Stand
 > Der Prolog bleibt im erfundenen Hamburger Hafenviertel **Nebelwerder**. Nur in der freien Erkundung führt ein durchgehendes Straßengitter durch Felder und Wälder zu den 16 Landeshauptstädten. Sie sind als vereinfachte Häuserblöcke angelegt. Lage, Entfernungen und Straßennetz weichen von der Wirklichkeit ab.
 
+## Wie groß ist das Raster?
+
+Die freie Fahrt nutzt 280 × 475 Kacheln mit je 256 m Seitenlänge. Das ergibt 71,68 km × 121,6 km und damit rund **8.716 km² Rasterfläche**. Vorher waren es 14 × 19 Kacheln. Bei gleicher Kachelgröße ergibt das 20-mal so viel Breite und 25-mal so viel Länge, zusammen **500-mal so viel Fläche**.
+
+Die Fläche umfasst auch Gebäude, Felder und andere Kulissen. Befahrbar sind vor allem die Straßen und ihre Ränder. Die 16 Stadtkerne bleiben vereinfachte Modelle. In der Nähe der Spielfigur werden die benötigten Kacheln geladen.
+
 ## Die erste Reise
 
 1. Im Hauptmenü **F** drücken. Du kannst direkt losfahren oder mit **M** die Übersicht öffnen.
 2. Mit **←** und **→** eine Stadt wählen. **Enter** startet die Schnellreise. Mit **M** schließt du die Karte ohne Reise.
-3. Probiere einen zweiten Ort aus und vergleiche die Fahrt über Land mit der Schnellreise.
+3. Für eine erste längere Fahrt starte in Hamburg und fahre gerade nach Norden bis Kiel. Die Zentren liegen im Spiel 12,8 km auseinander. Mit **M** kannst du unterwegs deine Position überprüfen.
 
 **Reiseziele** sind Berlin, Bremen, Dresden, Düsseldorf, Erfurt, Hamburg, Hannover, Kiel, Magdeburg, Mainz, München, Potsdam, Saarbrücken, Schwerin, Stuttgart und Wiesbaden.
 
@@ -22,9 +28,9 @@ Das Ziel ist eine zusammenhängende, frei befahrbare Version Deutschlands, in de
 | Region | Schauplätze als Entwurf | Idee für die Handlung |
 | --- | --- | --- |
 | Hamburg, Schleswig-Holstein, Bremen, Niedersachsen | Hafenbecken, Deichstraßen, Güterhöfe | Mara verfolgt die Herkunft der Schichtmarken. |
-| Mecklenburg-Vorpommern, Brandenburg, Berlin | Fährhäfen, Seen, Hauptstadt | Ivo entdeckt ein neues Foto seines Bruders. |
-| Sachsen-Anhalt, Sachsen, Thüringen | Elbbrücken, Werkstätten, Waldstrecken | Ein Mechaniker erkennt das gestohlene Auto wieder. |
-| Nordrhein-Westfalen, Hessen | Ruhrgebiet, Autobahnkreuze, Frankfurt | Sol findet die zweite Hälfte der Buchhaltung. |
+| Mecklenburg-Vorpommern, Brandenburg, Berlin | Fährhäfen, Seen, Hauptstadt | Niko entdeckt ein neues Foto seines Bruders. |
+| Sachsen-Anhalt, Sachsen, Thüringen | Elbbrücken, Werkstätten, Waldstrecken | Ein Mechaniker erkennt das Auto von Nikos Bruder wieder. |
+| Nordrhein-Westfalen, Hessen | Ruhrgebiet, Autobahnkreuze, Frankfurt | Franklin findet die zweite Hälfte der Buchhaltung. |
 | Rheinland-Pfalz, Saarland, Baden-Württemberg, Bayern | Rheintal, Industrieorte, Schwarzwald, Alpenrand | Die drei finden den letzten Zeugen. |
 
 ## Erste detaillierte Fernstrecke nach der Demo

@@ -5,7 +5,7 @@ tags: [grafik, blender]
 
 # Modelle und Materialbibliothek
 
-Im Spiel werden die eigenen Modelle aus `Source Code/models.hpp` gezeichnet. Mara trägt eine orange Kurierjacke und einen Rucksack, Ivo eine blaue Kapuzenjacke, Sol einen hellen Anzug mit Aktenkoffer. Das Coupé Mistral gibt es im Code in vier Lackfarben.
+Im Spiel werden die eigenen Modelle aus `Source Code/models.hpp` gezeichnet. Mara Voss trägt eine rostrote Kurierjacke, Niko Orlow einen dunklen Mantel und Franklin Salgado eine sandfarbene Jacke. Das Coupé Mistral gibt es im Code in vier Lackfarben.
 
 ## In Blender öffnen
 
@@ -44,11 +44,24 @@ Die Anbieter nennen für diese Modelle [CC0](https://creativecommons.org/publicd
 | [Crytek · Sponza in der Khronos-Sammlung](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/Sponza/LICENSE.md) | Architektur für Lichttests. Für die Modelldateien gilt die Cryengine Limited License. CC BY 4.0 bezieht sich hier auf Metadaten. Keine Übernahme ins Repository. |
 | [Microsoft und Frank Galligan · Lantern](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/REUSE.toml) | Die Sammlung weist die Laterne als CC0 aus. Die bearbeitete Geometrie ist eingebaut. |
 
-## Eigene Modelle ab Version 0.2
+## Figuren ab Version 0.3
 
-- **Mara** hat eine bewegliche Frisur und einen Kurierrucksack mit Verschlüssen.
-- **Ivo** trägt eine Kappe und einen mehrlagigen Kapuzenpullover.
-- **Sol** trägt Brille und Anzug. Sein Koffer folgt dem Arm.
-- **Mistral** hat eine neue Karosserie, zweifarbige Felgen, getönte Scheiben und überarbeitete Rückleuchten.
+**G** im Hauptmenü zeigt alle drei Modelle. Mit den Pfeiltasten die Figuren drehen. Die Blender-Exporte enthalten jeweils eine Ruhepose. Haare, Gesichtszüge und Kleidung wurden für dieses Projekt modelliert. Die Vorversionen von Ivo und Sol sind unter `Archiv-0.2` aufbewahrt.
 
-Alle vier Modelle sind weiterhin als OBJ und MTL verfügbar.
+| Figur | Datei | Dreiecke |
+| --- | --- | ---: |
+| Mara Voss | Mara.obj | 7.464 |
+| Niko Orlow | Niko.obj | 7.332 |
+| Franklin Salgado | Franklin.obj | 9.164 |
+
+## Lichtreferenz
+
+Die [Steam-Galerie von Valken](https://store.steampowered.com/app/4619040/Valken/) zeigt unter anderem Gegenlicht über hohen Gräsern und eine kühle, dunstige Wasseroberfläche. Revane Studio nennt Unreal Engine 5 für seine 3D-Darstellung. Bei der Recherche fand sich kein offizielles Paket mit freigegebenen 3D-Quelldateien. Die Demo wurde nicht extrahiert. Farben, Vegetation und Licht von The Fallen entstehen im eigenen OpenGL-Renderer.
+
+[[Drei Perspektiven]] · [[Galerie]]
+
+## Alle vier Modelle gemeinsam öffnen
+
+Auf Arch Linux mit installiertem Blender 4 oder neuer im Projektordner `./blender.sh` ausführen. Fehlt Blender, installiere das Paket mit `sudo pacman -S blender`. Bei der Flatpak-Ausgabe verwendet der Starter die App-ID `org.blender.Blender` und gibt den Projektordner zum Lesen frei.
+
+Das Skript öffnet einen eigenen Prozess mit einer neuen Szene. Speichere sie mit **Strg + Umschalt + S** unter einem eigenen Namen. Es gibt keine automatische Rückübertragung in das Spiel. Der C++-Code zeichnet weiterhin die Figuren. Ein erneuter OBJ-Export aus C++ überschreibt die gleichnamigen OBJ- und MTL-Dateien.

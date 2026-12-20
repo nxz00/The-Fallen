@@ -4,22 +4,24 @@ tags: [the-fallen]
 ---
 # Drei Perspektiven
 
-## Mara · Orange
+Mit **G** im Hauptmenü kannst du die drei Figuren ansehen. Ihre Vorgeschichten und die folgenden Dialoge sind Entwürfe für die Kampagne.
 
-Die Schmugglerin kennt die Stadt aus der Sicht ihrer Kuriere. Sie merkt sich Orte anhand von Geräuschen. In einer späteren Mission könnte sie das richtige Lager an einer defekten Seilwinde erkennen. Ihr Preis für das Schweigen ist ein sicherer Arbeitsplatz für ihre Mutter.
+## Mara Voss · Die Schmugglerin
 
-> „Das ist kein Schmuck. Das sind Schichtmarken.“
+Mara kennt den Hafen vom Beifahrersitz des Lieferwagens ihrer Mutter. Heute schmuggelt sie Waren für Kunden, die nicht quittieren wollen. Seit einer alten Seilwinde bei jeder zweiten Umdrehung ein Zahn fehlt, findet sie den Speicher ihrer Kindheit sogar im Nebel. Genau dort hat ihre Mutter am letzten Abend vor dem Verschwinden der Nachtschicht gearbeitet.
 
-## Ivo · Blau
+> „Das ist kein Schmuck. Das sind Schichtmarken. Die da hat meine Mutter mit der Nagelfeile eingeritzt.“
 
-Der Autodieb redet, wenn er Angst hat. Sein Bruder hat ihm das Fahren auf dem leeren Parkplatz des Hafens beigebracht. Sobald Ivo dessen Namen auf der Liste sieht, wird er still. Später könnte er auf derselben Strecke unter Zeitdruck einen Zeugen abholen.
+## Niko Orlow · Der Mafiachef
 
-> „Ich hab ihm den Wagen damals dreimal abgewürgt.“
+Der Russe leitet seine eigene Hafenmafia in Hamburg. Als sein jüngerer Bruder Anton vor elf Monaten auf See verschwand, ließ Niko dessen Firmenwagen in einer verschlossenen Halle abstellen. Jetzt steht das Coupé mit warmem Motor in Nebelwerder. Zum ersten Mal seit Jahren fährt Niko selbst. Er will wissen, wer aus seiner Mannschaft einen zweiten Schlüssel hat.
 
-## Sol · Weiß
+> „Auf der Rückbank ist ein Kindersitz. Anton hatte keine Kinder.“
 
-Der ehemalige Buchhalter eines Kartells hat Drogengeschäfte abgerechnet, über Preise verhandelt und jahrelang Fragen nach den Empfängern vermieden. Er erkennt die Handschrift seines früheren Chefs in einer Reihe kleiner Zahlungen. Eine spätere Verhandlung könnte ihn zwingen, seine eigene Unterschrift unter der ersten Abrechnung zuzugeben.
+## Franklin Salgado · Der Vermittler
 
-> „Ich kenne den Mann, der das freigegeben hat. Ich war das.“
+Franklin ist ein dunkelhäutiger Mexikaner aus Veracruz. Früher handelte er in einer Kaffeeagentur Preise aus. Später vermittelte er Drogengeschäfte für ein Kartell und verwaltete dessen Zahlungen. Bei der Durchsicht eines Lohnkontos erkennt er seine eigene Unterschrift. Er hatte das Geld für die Familien der Vermissten freigegeben. Keine von ihnen hat es bekommen.
 
-Die Zitate sind Dialogentwürfe. Der gemeinsame Wendepunkt steht in [[Nullfracht]].
+> „Ich kann euch sagen, wer die erste Zahlung genehmigt hat. Ich war das.“
+
+Die drei kennen einander zu Beginn nicht. Erst am Kai treffen ihre Spuren zusammen. Weiter zu [[Nullfracht]].

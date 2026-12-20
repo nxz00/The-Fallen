@@ -99,27 +99,55 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         rect(a,b,w,46,orange);txt(a+16,b+30,17,s,ink);
     };
     glDisable(GL_TEXTURE_2D);
-    if(mode!=1){
+    if(mode!=1&&mode!=8){
         glBegin(GL_QUADS);
         color(ink,.94f);glVertex2f(0,0);glVertex2f(0,720);
         color(ink,mode==0?0.f:.45f);glVertex2f(1160,720);glVertex2f(1160,0);glEnd();
         if(mode!=0)rect(0,0,1280,720,ink,.34f);
     }
+    if(mode!=7&&mode!=8){
     rect(1049,34,195,34,ink,.81f);
     txt(1061,56,14,high?"F2   PLUS":"F2   LITE",orange);
     txt(1161,56,14,fps?std::to_string(fps)+" FPS":"-- FPS");
-    if(mode==0){
+    }
+    if(mode==8){
+        rect(0,0,1280,82,ink,.84f);
+        txt(56,53,23,"NULLFRACHT    /    DIE DREI",ivory,2);
+        rect(0,565,1280,155,ink,.9f);
+        txt(130,608,22,"Franklin Salgado",orange);
+        txt(545,608,22,"Niko Orlow",ivory);
+        txt(939,608,22,"Mara Voss",orange);
+        txt(130,638,16,"Vermittler des Kartells");
+        txt(545,638,16,"Chef der Hafenmafia");
+        txt(939,638,16,"Schmugglerin");
+        txt(438,692,15,"Pfeiltasten   Figuren drehen        ESC   Zurück",muted);
+    }else if(mode==7){
+        rect(38,28,1204,660,ink,.92);
+        txt(84,108,40,"Steuerung");
+        auto group=[&](int x,int y,const char* title,const char* items){
+            txt(x,y,17,title,orange,2);
+            std::string lines=items;
+            for(size_t end;(end=lines.find('|'))!=std::string::npos;lines.erase(0,end+1)){
+                txt(x,y+=32,17,lines.substr(0,end));
+            }
+        };
+        group(84,171,"ZU FUSS","WASD    Gehen        Maus    Kamera|Umschalt    Sprint        Strg    Ducken|Leertaste    Springen        E    Einsteigen|");
+        group(650,171,"AM STEUER","W / S    Gas, Bremse und Rückwärtsgang|A / D    Lenken        Leertaste    Handbremse|L    Scheinwerfer        E    Aussteigen im Stand|");
+        group(84,332,"KAMERA","V    Abstand wechseln        C halten    Rückblick|Pos1    Neigung zurücksetzen|F3    Anzeige        F4    Dämmerung wechseln|F2    Grafikprofil        F11    Vollbild|");
+        group(650,332,"SPIEL","Esc    Pause        R    Prolog neu starten|Pause    H    Hauptmenü        Q    Beenden|Freie Fahrt    1 / 2 / 3    Figur wechseln|M    Reisekarte        Pfeile und Enter    Reise|");
+        button(84,582,"F1    Zurück",154);
+    }else if(mode==0){
         rect(72,322,56,4,orange);
         txt(144,330,15,"HAMBURG   /   NEBELWERDER",ivory,3);
         txt(69,402,69,"THE",orange,-3);
         txt(62,505,134,"FALLEN",ivory,-7);
         txt(74,552,21,"PROLOG   /   NULLFRACHT",ivory,2);
         button(74,603,"ENTER    Nullfracht",209);
-        button(304,603,"F    Freie Fahrt",187);
+        button(304,603,"F    Freie Fahrt",187);txt(75,687,16,"G    Figuren         F1    Steuerung");
     }else if(mode==6){
         txt(70,94,15,"FREIE FAHRT    /    TESTKARTE",orange,2);
         txt(68,160,52,"Deutschland");
-        txt(70,219,18,"16 Landeshauptstädte im Modell",muted);
+        txt(70,219,18,"16 Landeshauptstädte  /  8.716 km² Raster",muted);
         txt(70,361,38,germany::hubs[selection].name);
         txt(70,414,18,"Pfeiltasten    Ort auswählen");
         txt(70,452,18,"M    Karte schließen");
@@ -128,19 +156,19 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         for(int i=-7;i<=6;i++)rect(907+i*40,65,1,584,0x354158);
         for(int j=-3;j<=15;j++)rect(627,165+j*32,521,1,0x354158);
         for(int n=0;n<germany::count;n++){
-            auto h=germany::hubs[n];float u=907+h.i*40,v=165+h.j*32;
+            auto h=germany::hubs[n];float u=907+h.i*2,v=165+h.j*1.28f;
             unsigned c=n==selection?orange:ivory;
             rect(u-5,v-5,10,10,c);
             bool left=n==4||n==0||n==14;
             txt(u+(left?-87:10),v+5,14,h.name,c);
         }
-        rect(903+x/256*40,161+z/256*32,8,8,0x47eed1);
+        rect(903+x/256*2,161+z/256*1.28f,8,8,0x47eed1);
         txt(590,661,14,"Türkis   Deine Position       Orange   Reiseziel",muted);
     }else if(mode==1){
         if(roam){
             auto h=germany::hubs[selection];
             rect(36,34,441,119,ink,.88f);
-            txt(55,64,15,"FREIE FAHRT   /   "+std::string(stage==0?"MARA":stage==1?"IVO":"SOL"),orange);
+            txt(55,64,15,"FREIE FAHRT   /   "+std::string(stage==0?"MARA":stage==1?"NIKO":"FRANKLIN"),orange);
             txt(55,100,24,std::string(h.name)+"   "+std::to_string(int(hypotf(x-h.i*256,z-h.j*256)))+" m");
             txt(55,132,15,"M   Karte & Schnellreise       1 / 2 / 3   Figur",muted);
             float u=remainderf(x,256),v=remainderf(z,256);
@@ -152,12 +180,12 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
             }
             txt(40,481,16,"N   /   Norden");
         }else{
-        const char* goals[]={"Hol das Paket ab","Bring das Paket zum Hafen","Stiehl den Wagen","Fahr zum Hafen","Such die Abrechnung","Triff die anderen am Kai","Am Kai"};
-        const char* beats[]={"Letzter Auftrag vor Feierabend.","Das Klappern ... Schichtmarken vom Hafen!","Mein Geld soll in der Sonnenblende sein.","Mein Bruder auf der Liste? Er ist verschollen.","Wem zahlt das Kartell diesen Lohn?","Sie bezahlen die Toten. Schon wieder.","Die Nummern stimmen überein."};
+        const char* goals[]={"Hol das Paket ab","Bring das Paket zum Hafen","Hol den Wagen zurück","Fahr zum Hafen","Such die Abrechnung","Triff die anderen am Kai","Am Kai"};
+        const char* beats[]={"Letzter Auftrag vor Feierabend.","Das Klappern ... Schichtmarken vom Hafen!","Wer fährt den Wagen meiner Mafia?","Mein Bruder auf der Liste? Er ist verschollen.","Mein Kartell bezahlt die Vermissten.","Sie bezahlen die Toten. Schon wieder.","Die Nummern stimmen überein."};
         int s=std::clamp(stage,0,6);
         unsigned accent=s<2?orange:s<4?0x80ccff:ivory;
         rect(36,34,430,119,ink,.87f);rect(36,34,5,119,accent);
-        txt(56,63,14,s<2?"01   /   MARA":s<4?"02   /   IVO":"03   /   SOL",accent,1);
+        txt(56,63,14,s<2?"01   /   MARA":s<4?"02   /   NIKO":"03   /   FRANKLIN",accent,1);
         txt(56,98,24,goals[s],ivory,-.6f);
         txt(56,130,15,beats[s],muted);
         map(x,z,yaw,tx,tz,t);
@@ -167,7 +195,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         }
         if(driving||nearCar){
             rect(545,616,190,44,ink,.89f);
-            txt(565,645,17,driving?"E    Aussteigen":"E    Einsteigen");
+            txt(565,645,17,driving?(fabs(speed)>=2?"Abbremsen":"E    Aussteigen"):"E    Einsteigen");
         }
         if(driving){
             rect(1054,610,190,74,ink,.85f);
@@ -179,19 +207,19 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         }
     }else if(mode==2){
         txt(78,245,18,roam?"FREIE FAHRT":"NULLFRACHT",orange,3);txt(74,335,76,"PAUSE");
-        button(78,394,"ENTER    Weiter",200);txt(78,491,20,"R    Prolog neu starten");txt(78,538,20,"Q    Beenden");
+        button(78,394,"ENTER    Weiter",200);txt(78,491,20,"R    Prolog neu starten");txt(78,538,20,"Q    Beenden");txt(78,585,20,"H    Hauptmenü");txt(78,632,20,"F1    Steuerung");
     }else if(mode==3){
-        txt(78,208,18,"MARA    /    IVO    /    SOL",orange,2);
+        txt(78,208,18,"MARA    /    NIKO    /    FRANKLIN",orange,2);
         txt(74,286,61,"AM KAI");
-        txt(78,342,22,"Die Nummern auf Maras Marken passen zu Ivos Liste.");
-        txt(78,378,22,"Sol kennt die Konten. Zusammen haben sie den Beweis.");
+        txt(78,342,22,"Die Nummern auf Maras Marken passen zu Nikos Liste.");
+        txt(78,378,22,"Franklin kennt die Konten. Zusammen haben sie den Beweis.");
         button(78,437,"1    Veröffentlichen",221);
         button(320,437,"2    Verkaufen",179);
-        txt(78,535,17,"Eine Spur für die Familien oder Geld für die Suche nach Ivos Bruder?",muted);
+        txt(78,535,17,"Eine Spur für die Familien oder Geld für die Suche nach Nikos Bruder?",muted);
     }else{
         txt(78,223,18,"ENDE DES PROLOGS",orange,2);
         txt(74,308,61,mode==4?"DIE NAMEN":"DER PREIS");
-        txt(78,365,22,mode==4?"Am Morgen kennt die ganze Stadt die Namen der Vermissten.":"Ivo hat das Geld für die Suche. Der Käufer hat die einzige Kopie.");
+        txt(78,365,22,mode==4?"Am Morgen kennt die ganze Stadt die Namen der Vermissten.":"Niko hat das Geld für die Suche. Der Käufer hat die einzige Kopie.");
         txt(78,402,22,mode==4?"Auf Maras Telefon blinkt eine Nachricht. »Wir wissen, wer du bist.«":"Am Abend ist das Konto der Nachtschicht gelöscht.");
         button(78,471,"ENTER    Erneut spielen",244);
     }

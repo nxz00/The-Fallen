@@ -26,6 +26,22 @@ Frage anschließend, welche drei Leute vorkamen, warum sie zum Hafen wollten und
 - [ ] Beide Schlussentscheidungen in getrennten Durchläufen prüfen.
 - [ ] [[System und Grafik#Messfahrt|Messfahrt]] dokumentieren.
 
+## Fahrphysik und Kamera
+
+- [ ] **G** im Hauptmenü öffnen, die drei Figuren mit den Pfeiltasten von beiden Seiten ansehen und mit **Esc** zurückkehren.
+- [ ] **F1** während der Fahrt öffnen und schließen. Die Position soll erhalten bleiben.
+- [ ] Bei einer Kurvenfahrt kurz die Handbremse ziehen und mit der gleichen Kurve ohne Handbremse vergleichen.
+- [ ] Während schneller Fahrt **E** drücken. Die Figur bleibt im Wagen. Erst nach dem Abbremsen und bei freier Tür aussteigen.
+- [ ] Mit Anlauf springen. Ein zweiter Tastendruck in der Luft darf keinen zweiten Sprung auslösen.
+- [ ] Alle drei Kameraabstände, Rückblick, Neigung und Rückstellung ausprobieren. **F3** zweimal drücken und die Anzeige vergleichen.
+- [ ] In beiden Dämmerungsstimmungen die Scheinwerfer testen. In der Pause mit **H** zurück ins Hauptmenü wechseln.
+
+Der Build führt die Bewegungstests automatisch aus. Für einen einzelnen Nachtest im Projektordner genügt der folgende Befehl.
+
+```bash
+.build/physics
+```
+
 ## Protokoll zum Kopieren
 
 | Version und Rechner | Profil und Auflösung | Aufgabe | Beobachtung | Erneut aufgetreten? |

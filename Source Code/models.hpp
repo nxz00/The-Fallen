@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <algorithm>
 #include <initializer_list>
 #ifndef FALLEN_EXPORT
 #include <GL/gl.h>
@@ -62,153 +63,189 @@ inline void box(Frame f,int color,float x,float y,float z,float w,float h,float 
 }
 constexpr int ink=0x202235,gold=0xffc767,white=0xfff1d2;
 }
-inline void person(int id,float phase,float amount){
+namespace fallen_mesh {
+// Elliptical sections, with separately offset centres for the jaw, toes and spine.
+struct Slice {float y,w,d,z=0,x=0;};
+inline void sculpt(Frame f,int rgb,std::initializer_list<Slice> rows,int n=12){
+    V old[16]{},cur[16];
+    bool first=true;
+    for(auto r:rows){
+        for(int i=0;i<n;++i){
+            float a=i*6.28318531f/n;
+            cur[i]=f.apply({r.x+std::cos(a)*r.w,r.y,r.z+std::sin(a)*r.d});
+        }
+        if(first){
+            for(int i=1;i<n-1;i++)emit(shade(rgb,.63f),cur[0],cur[i],cur[i+1]);
+            first=false;
+        }else for(int i=0;i<n;i++){
+            int j=(i+1)%n;
+            int k=shade(rgb,.88f+.11f*std::cos((i+.5f)*6.28318531f/n+.8f));
+#ifdef FALLEN_EXPORT
+            emit(k,old[i],cur[i],cur[j]);emit(k,old[i],cur[j],old[j]);
+#else
+            auto smooth=[&](V v,int index){
+                float angle=index*6.28318531f/n;
+                float sn=std::sin(angle),cs=std::cos(angle);
+                V delta{cur[index].x-old[index].x,cur[index].y-old[index].y,cur[index].z-old[index].z};
+                float y=-(delta.x*cs+sn*(delta.z*f.c-delta.y*f.s))/std::max(.0001f,delta.y*f.c+delta.z*f.s);
+                glNormal3f(cs,y*f.c-sn*f.s,sn*f.c+y*f.s);
+                glVertex3f(v.x,v.y,v.z);
+            };
+            glColor3ub(k>>16,(k>>8)&255,k&255);
+            smooth(old[i],i);smooth(cur[i],i);smooth(cur[j],j);
+            smooth(old[i],i);smooth(cur[j],j);smooth(old[j],j);
+            glNormal3f(0,0,0);
+#endif
+        }
+        for(int i=0;i<n;i++)old[i]=cur[i];
+    }
+    for(int i=1;i<n-1;i++)emit(rgb,old[0],old[i+1],old[i]);
+}
+inline void oval(Frame f,int c,float x,float y,float z,float w,float h,float d,int n=8){
+    f.p=f.apply({x,y,z});
+    sculpt(f,c,{{-h,w*.32f,d*.32f},{-.63f*h,.8f*w,.8f*d},{0,w,d},{h*.67f,w*.76f,d*.76f},{h,w*.28f,d*.28f}},n);
+}
+inline void patch(Frame f,int c,V a,V b,V d,V e){
+    emit(c,f.apply(a),f.apply(b),f.apply(d));
+    emit(c,f.apply(a),f.apply(d),f.apply(e));
+}
+}
+inline void person(int id,float phase,float amount,float crouch=0){
     using namespace fallen_mesh;
     begin();
-    // Thin appliqués follow the underlying panels without adding closed meshes.
-    auto panel=[](Frame f,int color,V a,V b,V c,V d){
-        emit(color,f.apply(a),f.apply(b),f.apply(c));
-        emit(color,f.apply(a),f.apply(c),f.apply(d));
-    };
-    const int coat=id==0?0xff642a:id==1?0x287ae7:0xfff8e6;
-    const int trim=id==0?gold:id==1?0x51f3e7:0x9f314a;
-    const int skin=id==0?0xd88158:id==1?0x9f543b:0xecaa7e;
-    const int hair=id==0?0x552238:id==1?0x251e30:0x493940;
-    const int jeans=id==0?0x313355:id==1?0x28334d:0x463546;
+    const bool mara=id==0,niko=id==1,frank=id==2;
+    const int coat=mara?0xb9442c:niko?0x353942:0xc29a70;
+    const int trim=mara?0x71322b:niko?0x21242d:0x815b3a;
+    const int skin=mara?0xe5ad87:niko?0xd89b7b:0x804632;
+    const int hair=mara?0x512d28:niko?0x342c28:0x211c1e;
+    const int jeans=mara?0x36404b:niko?0x282e36:0x454239;
+    const int shoes=mara?0x573a30:niko?0x242125:0x573522;
     const float step=std::sin(phase)*amount;
-    Frame f{{0,-.066f*std::abs(step),0}};
-    for(int side:{-1,1}){
-        float t=side*step;
-        Frame leg=f.joint({side*.102f,.91f,0},-.53f*t+.105f*amount);
-        loft(leg,jeans,{{-.46,.08,.08},{-.22,.099,.106},{.025,.104,.115}});
-        Frame shin=leg.joint({0,-.43f,0},-.21f*amount-.65f*std::fmax(0.f,-side*std::cos(phase)*amount));
-        loft(shin,jeans,{{-.39,.067,.067},{-.18,.084,.093,.01},{.025,.08,.084}});
-        loft(shin,id==2?0x452a29:ink,{{-.46,.082,.14,-.048},{-.42,.08,.141,-.048},{-.39,.079,.102,-.019},{-.335,.072,.077}});
-        loft(shin,shade(jeans,.73f),{{-.347,.074,.08},{-.31,.078,.081}});
-        for(int i=0;i<3;i++)
-            box(shin,id==2?ink:white,0,-.394+i*.012,-.127+i*.017,.084,.009,.019);
-        // Seam and folded cargo pocket.
-        box(leg,shade(jeans,.69f),side*.086,-.194,.01,.024,.219,.097);
-        if(id!=2){
-            box(leg,shade(jeans,.89f),side*.097,-.238,.01,.043,.15,.142);
-            box(leg,shade(jeans,.68f),side*.108,-.19,.01,.038,.049,.153);
-            box(leg,trim,side*.114,-.194,.087,.022,.03,.004);
-            box(shin,trim,0,-.37,.078,.037,.036,.009);
-        }
-        box(shin,id==2?ink:white,0,-.46,-.05,.17,.04,.293);
-        box(shin,trim,0,-.41,.08,.09,.028,.012);
-        bool carrying=id==2&&side==-1;
-        Frame arm=f.joint({side*(id==0?.216f:.24f),1.354f,0},carrying?.11f*t:.55f*t);
-        loft(arm,coat,{{-.307,.072,.085},{-.06,.09,.106},{.05,.065,.076}});
-        if(id!=2){
-            loft(arm,trim,{{-.206,.085,.102},{-.166,.088,.103}});
-            loft(arm,ink,{{-.153,.089,.104},{-.14,.089,.104}});
-            box(arm,ink,0,-.083,.102,.072,.071,.016);
-            box(arm,trim,0,-.083,.112,.033,.031,.009);
-        }
-        Frame elbow=arm.joint({0,-.29f,0},carrying?.045f:.16f+.79f*amount);
-        loft(elbow,coat,{{-.252,.057,.063},{.024,.076,.085}});
-        box(elbow,ink,0,-.25,0,.117,.045,.134);
-        loft(elbow,skin,{{-.349,.043,.054},{-.305,.046,.056},{-.269,.037,.046}});
+    float bend=crouch*.79f, stride=step*(.53f-.2f*crouch);
+    Frame pelvis{{0,-.076f*step*step-.85f*(1.f-std::cos(bend)),.105f*crouch}};
+    Frame body=pelvis.joint({0,.94f,0},-.27f*crouch-.081f*amount);
+    float shoulder=mara?.175f:niko?.215f:.203f;
+    for(float s:{-1.f,1.f}){
+        float swing=stride*s,fold=.83f*std::fmax(0.f,-s*std::cos(phase)*amount);
+        Frame leg=pelvis.joint({s*.094f,.936f,0},bend+swing+.08f*amount);
+        sculpt(leg,jeans,{{-.453,.064,.073},{-.41,.07,.078,-.009},{-.38,.069,.076},{-.31,.074,.08},{-.22,.085,.097,-.006},{-.14,.091,.114},{-.04,.097,.118},{.04,.086,.099}});
+        Frame shin=leg.joint({0,-.423f,0},-2*bend-.16f*amount-fold);
+        sculpt(shin,jeans,{{-.371,.062,.066},{-.347,.064,.069},{-.338,.057,.061},{-.3,.06,.062},{-.24,.059,.067,.008},{-.159,.072,.084,.013},{-.108,.073,.085,.01},{-.05,.067,.07},{.015,.068,.071}});
+        sculpt(shin,shade(jeans,.73f),{{-.366,.067,.069},{-.352,.067,.071}});
+        Frame shoe=shin.joint({0,-.416f,0},bend-swing+.08f*amount+fold*.61f);
+        sculpt(shoe,niko?0x161518:0xa49279,{{-.096,.061,.137,-.047},{-.08,.066,.148,-.047},{-.067,.066,.148,-.048}},16);
+        sculpt(shoe,shoes,{{-.067,.065,.146,-.047},{-.051,.065,.147,-.046},{-.03,.061,.141,-.041},{-.02,.058,.132,-.035},{.015,.058,.085,.002},{.062,.056,.069,.009},{.079,.054,.064,.007}},16);
+        for(int j=0;j<4;j++)box(shoe,0x211e21,0,.002+j*.009,-.107+j*.012,.065,.004,.009);
+        box(shoe,0x211c1c,0,.038,.083,.018,.062,.009);
+        float angle=-swing*.82f-.1f+crouch*.44f;
+        Frame arm=body.joint({s*shoulder,.443f,0},angle);
+        sculpt(arm,coat,{{-.32,.055,.064,0,s*.049f},{-.284,.06,.063,0,s*.044f},{-.259,.063,.071,0,s*.045f},{-.246,.062,.067,0,s*.043f},{-.16,.072,.081,0,s*.039f},{-.07,.078,.092,0,s*.023f},{.009,.073,.088},{.044,.053,.066,0,-s*.014f},{.066,.031,.034,0,-s*.022f}});
+        Frame wrist=arm.joint({s*.049f,-.296f,0},.36f+.63f*amount+.37f*crouch);
+        sculpt(wrist,coat,{{-.25,.046,.048},{-.215,.044,.052},{-.19,.049,.057},{-.172,.047,.054},{-.121,.057,.063},{-.066,.061,.07},{-.031,.055,.064},{.012,.059,.063}});
+        sculpt(wrist,trim,{{-.254,.047,.05},{-.22,.048,.054}});
+        if(frank&&s<0)sculpt(wrist,0xd3a963,{{-.276,.044,.048},{-.254,.046,.047}});
+        else sculpt(wrist,niko?0xc1bbb1:skin,{{-.271,.041,.045},{-.248,.044,.044}});
+        sculpt(wrist,skin,{{-.36,.023,.039},{-.33,.026,.045},{-.306,.024,.041},{-.278,.026,.035},{-.265,.027,.033}});
         for(int j=0;j<4;j++){
-            float z=-.04f+.0265f*j;
-            box(elbow,skin,-side*.006,-.361,z,.059,.082-.007*j,.024);
+            float z=-.029f+.019f*j,len=.412f-.009f*std::abs(j-1);
+            sculpt(wrist,skin,{{-len,.007,.007,z,-s*.019f},{-.383,.011,.01,z,-s*.005f},{-.352,.014,.009,z,.004f*s}},6);
         }
-        box(elbow,skin,-side*.029,-.33,-.055,.047,.067,.039);
-        if(carrying){
-            Frame caseFrame=elbow.joint({-.047,-.36,0},-.045f-.11f*t);
-            box(caseFrame,ink,0,0,0,.035,.025,.173);
-            for(float z:{-.076f,.076f})box(caseFrame,gold,0,-.032,z,.028,.062,.025);
-            box(caseFrame,0x552d2b,0,-.203,0,.134,.296,.456);
-            box(caseFrame,ink,0,-.111,0,.14,.118,.461);
-            for(float z:{-.137f,.137f}){
-                box(caseFrame,0x362134,0,-.203,z,.149,.297,.036);
-                box(caseFrame,gold,0,-.17,z,.155,.05,.043);
-            }
+        oval(wrist,skin,-s*.013,-.342,-.045,.013,.036,.014);
+        if(mara){
+            patch(arm,0xe3aa74,{-.05,-.199,.068},{.014,-.195,.078},{.014,-.180,.08},{-.05,-.184,.069});
+            box(shin,0x242a34,0,-.28,.071,.032,.05,.009);
         }
-        if(side==1&&id==2) box(elbow,gold,0,-.28,0,.136,.032,.144);
     }
-    loft(f,jeans,{{.837,.18,.102},{.945,.207,.136},{1.015,.17,.099}});
-    loft(f,coat,{{.93,.204,.137},{1.07,.172,.112},{1.32,.224,.15},{1.405,id==0?.19f:.237f,.106},{1.445,.1,.085}});
-    box(f,ink,0,1.18,-.134,.034,.435,.047);
-    box(f,skin,0,1.465,0,.15,.154,.144);
-    if(id==0){
-        for(float side:{-1.f,1.f}){
-            Frame strap=f.joint({.123f*side,0,0},0);
-            loft(strap,ink,{{1.11,.025,.136},{1.31,.026,.153},{1.417,.031,.093}});
-            box(strap,gold,0,1.284,-.15,.048,.045,.02);
+    sculpt(pelvis,jeans,{{.846,.145,.093},{.913,.187,.134,.009},{.978,.172,.12},{1.024,.152,.106}},16);
+    float waist=mara?.145f:.172f,chest=mara?.178f:.205f;
+    sculpt(body,coat,{{-.009,.186,.139},{.025,.193,.149},{.073,.18,.129},{.149,waist,.119},{.218,waist+.007f,.124},{.304,chest,.143,-.007},{.367,chest+.012f,.149,-.008},{.409,shoulder+.012f,.134},{.46,shoulder,.113},{.49,shoulder-.034f,.096},{.516,.085,.069}},16);
+    if(niko){
+        sculpt(body,coat,{{-.205,.23,.166,.024},{-.13,.217,.151,.018},{-.05,.204,.149},{.024,.195,.152},{.111,.176,.129}},16);
+        box(body,trim,0,-.074,.171,.006,.245,.006);
+        for(float s:{-1.f,1.f}){
+            for(int j=0;j<3;j++)oval(body,0x71624e,.043*s,.033+j*.083,-.146+j*.009,.008,.008,.005,6);
         }
-        loft(f,ink,{{1.016,.138,.059,.16},{1.047,.17,.08,.16},{1.332,.17,.08,.16},{1.378,.131,.062,.16}},.8);
-        loft(f,0x99432c,{{1.25,.148,.055,.207},{1.327,.16,.052,.203},{1.355,.13,.05,.195}});
-        for(float side:{-1.f,1.f}){
-            box(f,0x39263b,.094*side,1.19,.263,.035,.278,.021);
-            box(f,white,.094*side,1.253,.28,.044,.052,.017);
-            box(f,ink,.094*side,1.253,.289,.027,.027,.01);
-            box(f,0x99432c,.169*side,1.112,.153,.046,.14,.102);
-        }
-        box(f,0xac4734,0,1.157,.227,.303,.186,.042);
-        box(f,gold,0,1.237,.257,.27,.021,.022);
-        box(f,white,0,1.153,.26,.092,.057,.024);
-        for(float x:{-.023f,0.f,.023f})box(f,ink,x,1.153,.274,.009,.034,.006);
-        loft(f,0xcb3221,{{.924,.207,.142},{.977,.2,.137}});
-    }else if(id==1){
-        loft(f,0x2353ad,{{1.196,.128,.09,.106},{1.36,.196,.12,.10},{1.451,.16,.113,.067}});
-        loft(f,ink,{{.926,.208,.14},{.984,.199,.139}});
-        for(float k:{-1.f,1.f}){
-            panel(f,trim,{0,1.021,.138},{.154f*k,1.115,.123},{.143f*k,1.154,.128},{0,1.067,.14});
-            panel(f,0x173f92,{0,1.082,.141},{.124f*k,1.165,.134},{.096f*k,1.184,.137},{0,1.122,.145});
-            box(f,white,k*.058,1.311,-.161,.012,.171,.011);
-            box(f,ink,k*.058,1.223,-.161,.016,.036,.015);
-        }
-        loft(f,0x184396,{{1.328,.177,.104,.131},{1.39,.194,.095,.135},{1.43,.167,.089,.119}});
-        box(f,trim,0,1.31,.229,.035,.053,.012);
+        sculpt(body,trim,{{.094,.181,.137},{.128,.179,.131}});
+        box(body,0x565762,0,.111,.138,.059,.035,.007);
     }else{
-        box(f,trim,0,1.268,-.159,.062,.28,.024);
-        loft(f,coat,{{.807,.218,.153},{.949,.207,.143},{1.092,.179,.119}});
-        for(float k:{-1.f,1.f}){
-            panel(f,0xddcdb5,{0,1.122,-.153},{k*.138f,1.349,-.151},{k*.087f,1.42,-.128},{0,1.191,-.159});
-            panel(f,0xb7a894,{k*.111f,.818,.154},{k*.113f,1.05,.132},{k*.108f,1.05,.132},{k*.106f,.818,.154});
+        sculpt(body,trim,{{-.01,.192,.143},{.018,.194,.15}});
+        for(float s:{-1.f,1.f}){
+            patch(body,trim,{0,.385,.142},{s*.16f,.413,.092},{s*.16f,.426,.09},{0,.398,.142});
+            patch(body,trim,{s*.142f,.081,-.103},{s*.096f,.14,-.111},{s*.103f,.15,-.11},{s*.151f,.093,-.098});
         }
-        loft(f,white,{{1.387,.162,.126},{1.443,.135,.112},{1.471,.101,.094}});
-        box(f,gold,0,1.097,-.138,.022,.022,.019);
     }
-    loft(f,skin,{{1.493,.082,.097,-.044},{1.603,.138,.145,-.013},{1.733,.126,.136}});
-    loft(f,hair,{{1.525,.119,.084,.081},{1.68,.15,.16,.013},{1.773,.139,.149},{1.805,.092,.084}});
-    for(int s:{-1,1}){
-        box(f,skin,.135*s,1.609,0,.033,.071,.044);
-        box(f,ink,.061*s,1.638,-.161,id==2?.108:.028,id==2?.051:.038,.022);
-        box(f,hair,.061*s,1.674,-.16,.071,.013,.018);
-        if(!id) box(f,gold,.143*s,1.574,0,.028,.043,.027);
-        if(id==2) box(f,0xb7afa4,.134*s,1.689,.02,.034,.063,.151);
+    sculpt(body,skin,{{.461,.073,.071},{.524,.061,.071},{.593,.062,.066}},12);
+    sculpt(body,trim,{{.456,.121,.109},{.491,.111,.104},{.531,.079,.081}});
+    for(float s:{-1.f,1.f}){
+        patch(body,0x292831,{0,.146,-.135},{s*.044f,.315,-.167},{s*.067f,.497,-.115},{0,.523,-.113});
+        patch(body,trim,{0,.152,-.139},{s*.102f,.362,-.147},{s*.09f,.498,-.107},{s*.034f,.326,-.172});
     }
-    loft(f,skin,{{1.583,.023,.022,-.159},{1.6,.019,.028,-.158},{1.652,.012,.009,-.15}});
-    if(id==2){
-        box(f,ink,0,1.646,-.17,.029,.012,.012);
-        for(float k:{-1.f,1.f})box(f,0x756678,k*.063,1.645,-.172,.074,.009,.008);
-    }
-    box(f,0x803836,0,1.55,-.155,.054,.012,.017);
-    if(!id){
-        Frame tail=f.joint({0,1.704,.176},-.11f*amount*(1+std::sin(phase*2)));
-        loft(tail,hair,{{-.346,.035,.027,.141},{-.257,.064,.046,.126},{-.138,.083,.073,.102},{.009,.095,.083,.065},{.068,.055,.057,.032}});
-        for(float k:{-1.f,1.f}){
-            panel(tail,0x743046,{k*.009f,-.328,.174},{k*.036f,-.257,.175},{k*.043f,-.124,.18},{k*.022f,-.169,.174});
-            Frame lock=f.joint({k*.116f,1.723,-.092},0);
-            loft(lock,hair,{{-.201,.011,.014,.028},{-.083,.025,.04},{.021,.022,.046}});
+    if(mara){
+        for(float s:{-1.f,1.f}){
+            auto strap=body.joint({s*.103f,0,0},0);
+            loft(strap,0x292329,{{.133,.02,.121},{.349,.024,.151},{.458,.022,.112},{.495,.021,.082}});
+            box(strap,0xab8b62,0,.36,-.154,.034,.044,.008);
         }
-        box(f,gold,0,1.704,.175,.164,.062,.071);
-    }else if(id==1){
-        loft(f,ink,{{1.675,.157,.168},{1.773,.161,.171},{1.809,.128,.145},{1.837,.052,.062}},.49);
-        box(f,trim,0,1.839,0,.045,.017,.041);
-        box(f,0x2868c8,0,1.702,.17,.261,.027,.17);
-        box(f,trim,0,1.743,.17,.061,.038,.015);
+        auto pack=body.joint({0,.256,.158},0);
+        loft(pack,0x323336,{{-.195,.12,.064},{-.174,.155,.084},{.091,.15,.091},{.147,.133,.079},{.162,.094,.069}},.78f);
+        loft(pack,0x75503d,{{.024,.152,.094},{.109,.152,.095},{.139,.137,.085}},.84f);
+        box(pack,0x24262b,0,-.084,.093,.249,.143,.032);
+        box(pack,0x92857a,0,-.042,.112,.22,.006,.007);
+        box(pack,0xc0ad8e,-.044,-.1,.112,.098,.039,.005);
+        for(float s:{-1.f,1.f}){
+            box(pack,0x242327,s*.095,.049,.098,.025,.165,.009);
+            box(pack,0xbb9158,s*.095,.015,.106,.032,.042,.012);
+            box(pack,0x1e1f23,s*.095,.015,.114,.021,.025,.006);
+        }
+    }
+    Frame head=body.joint({0,.564f,-.024f},.23f*crouch+.062f*amount);
+    float jaw=mara?.053f:niko?.077f:.069f;
+    sculpt(head,skin,{{.004,.027,.039,-.068},{.016,jaw*.72f,.063,-.052},{.044,jaw,.088,-.028},{.072,.083,.101,-.017},{.099,.089,.111,-.009},{.125,.088,.109,-.004},{.139,.092,.116,-.005},{.177,.089,.113},{.208,.077,.096},{.229,.042,.06}},16);
+    for(float s:{-1.f,1.f}){
+        oval(head,skin,s*.09,.093,-.002,.016,.034,.021);
+        oval(head,shade(skin,.69),s*.1,.096,-.007,.007,.019,.011);
+        if(mara)oval(head,0xe5ae5c,s*.094,.057,-.011,.006,.014,.006);
+        oval(head,shade(skin,.65),s*.037,.119,-.107,.023,.012,.007);
+        oval(head,0xe4cbb0,s*.035,.118,-.113,.016,.006,.004);
+        oval(head,0x382921,s*.035,.118,-.117,.005,.006,.003);
+        oval(head,hair,s*.036,.139,-.113,.025,.005,.005);
+        if(!mara)oval(head,hair,s*.083,.106,-.037,.008,.035,.012);
+        if(frank)oval(head,0xd7ae72,s*.096,.071,-.011,.005,.005,.005);
+    }
+    sculpt(head,skin,{{.069,.013,.008,-.119},{.078,frank?.023f:.018f,.015,-.124},{.087,.013,.018,-.129},{.103,.01,.014,-.118},{.14,.009,.009,-.114}},10);
+    oval(head,mara?0x974c45:shade(skin,.65),0,.05,-.116,.028,.006,.006);
+    oval(head,shade(skin,.87),0,.043,-.117,.023,.004,.004);
+    sculpt(head,hair,{{.063,.075,.051,.056},{.093,.085,.076,.042},{.142,.096,.102,.017},{.17,.094,.121,-.003},{.199,.091,.115},{.222,.074,.092},{.24,.043,.062},{.246,.023,.032}},16);
+    if(frank){
+        for(int j=0;j<4;j++)for(int i=0;i<13;i++){
+            float a=(i+j*.5f)*6.283185f/13;
+            float radius=.087f-j*j*.005f;
+            oval(head,(i+j)%3?hair:0x302724,std::cos(a)*radius,.17f+j*.025f,std::sin(a)*(radius+.02f),.022,.023,.022,6);
+        }
+        sculpt(head,0x322321,{{-.004,.029,.041,-.067},{.011,.051,.071,-.051},{.028,.07,.092,-.027}},12);
+        oval(head,hair,0,.063,-.121,.031,.004,.003);
+    }else if(niko){
+        for(int i=-4;i<=4;i++){
+            oval(head,shade(0x443832,.84f+.03f*i),i*.016,.217-.0025*i*i,-.029,.025,.038,.102);
+        }
+        for(float s:{-1.f,1.f})oval(head,0x6e625d,s*.087,.157,-.011,.012,.022,.066);
     }else{
-        loft(f,0x58464b,{{1.702,.147,.162},{1.767,.149,.164},{1.812,.104,.109,-.032}});
-        for(float k:{-1.f,1.f})
-            panel(f,0xb4a89e,{k*.111f,1.607,.113},{k*.133f,1.638,.12},{k*.104f,1.711,.164},{k*.075f,1.70,.167});
+        Frame tail=head.joint({0,.173,.103},-.14f*amount*(1+sin(phase*2)));
+        sculpt(tail,hair,{{-.258,.009,.014,.102},{-.213,.021,.022,.102},{-.137,.043,.04,.078},{-.041,.051,.045,.052},{.018,.04,.037,.035},{.046,.029,.026,.008}});
+        oval(head,0x281f26,0,.182,.123,.048,.045,.034);
+        for(float s:{-1.f,1.f})oval(head,hair,s*.077,.142,-.063,.013,.058,.027);
+        for(int j=-3;j<=3;j++)oval(head,shade(0x5c332a,.9f-.03f*j),.021*j,.193-.002*j*j,-.006,.026,.052,.11);
     }
     end();
 }
-inline void car(int id){
+inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0){
+#ifndef FALLEN_EXPORT
+    auto tilt=[&](){
+        glPushMatrix();glTranslatef(0,.35f,0);glRotatef(roll*57.29578f,0,0,1);
+        glRotatef(pitch*57.29578f,1,0,0);glTranslatef(0,-.35f,0);
+    };
+    tilt();
+#endif
     using namespace fallen_mesh;
     begin();
     const int paint=id==0?0xff542c:id==1?0x25cad1:id==2?0xffe6bc:0xf2bc34;
@@ -283,6 +320,13 @@ inline void car(int id){
         box(f,0xc0babe,.599*s,.224,2.02,.234,.104,.073);
         box(f,0x101324,.599*s,.225,2.061,.192,.076,.018);
         for(float axle:{-1.285f,1.25f}){
+#ifndef FALLEN_EXPORT
+            end();glPopMatrix();glPushMatrix();
+            glTranslatef(.94f*s,.322f,axle);
+            if(axle<0)glRotatef(-steer*57.29578f,0,1,0);
+            glRotatef(-spin*57.29578f,1,0,0);
+            glTranslatef(-.94f*s,-.322f,-axle);begin();
+#endif
             // Sixteen-sided tires with an angled shoulder and polished alloy rim.
             auto rim=[&](float x,float r,int k){
                 float a=k*.39269908f;
@@ -305,6 +349,9 @@ inline void car(int id){
             }
             Frame w{{s*1.038f,.322f,axle},1,0,true};
             loft(w,gold,{{-.024,.053,.053},{.024,.053,.053}},.4142f);
+#ifndef FALLEN_EXPORT
+            end();glPopMatrix();tilt();begin();
+#endif
         }
     }
     box(f,ink,0,.31,-2.082,1.323,.124,.044);
@@ -320,4 +367,7 @@ inline void car(int id){
     for(float x:{-.176f,-.127f,-.033f,.016f,.105f,.151f,.198f})
         box(f,ink,x,.389,2.059,.024,.068,.007);
     end();
+#ifndef FALLEN_EXPORT
+    glPopMatrix();
+#endif
 }

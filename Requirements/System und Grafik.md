@@ -25,3 +25,7 @@ Diese Werte sind **unbestätigte Ziele**. Die Bezeichnung Pentium alleine reicht
 4. Bei Aussetzern die Szene, Position und Aktion ergänzen. Ungetestete Hardware ausdrücklich als offen markieren.
 
 [[Spieltest]] · [[Fehler melden]] · [[Tasten]]
+
+## Profilwahl in 0.3
+
+Das Spiel startet im Fenster mit Lite bei 864 × 486 Pixeln. Plus nutzt 1280 × 720, zusätzliche Bildfilter, Gras am Straßenrand und Schatten bewegter Modelle. Mit **F11** richtet sich das Vollbild nach dem Desktop. Dadurch kann der Grafikaufwand steigen. Für aktuelle Messwerte siehe [[Änderungen]].

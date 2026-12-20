@@ -4,27 +4,37 @@ tags: [the-fallen]
 ---
 # Nullfracht
 
-> [!warning] Spoiler und Storyentwurf
-> Diese Notiz enthält die Auflösung und Ideen für spätere Szenen. Einige Details sind bislang nur für das Drehbuch vorgesehen.
+> [!warning] Spoiler
+> Die Aufgaben und die beiden Schlussbilder sind spielbar. Die Hintergründe, Dialoge und Folgekapitel sind Drehbuchentwürfe.
 
-Die Handlung beginnt in Nebelwerder, einem erfundenen Viertel im Hamburger Hafen. Später sollen Spuren von hier quer durch [[Deutschland]] führen.
+## Der Prolog in Hamburg-Nebelwerder
 
-## Mara · Das Paket
+**Mara Voss** holt ein Paket ab und bringt es an den Hafen. Das Klappern verrät ihr, was darin liegt. Als Kind hat sie im Büro ihrer Mutter mit denselben Schichtmarken gespielt. Auf dem Lieferschein steht als Gewicht eine Null.
 
-Ein Auftrag vor Feierabend. Mara soll ein Paket abholen und am Hafen abliefern. Beim Tragen hört sie ein vertrautes Klappern. Als Kind hat sie im Büro ihrer Mutter mit denselben Metallplättchen gespielt. Jedes steht für eine Schicht im Hafen. Auf dem Lieferschein steht als Gewicht eine Null.
+**Niko Orlow** holt den verschollenen Wagen seines Bruders zurück. Hinter der Sonnenblende findet er eine Liste für die letzte Nachtschicht. Auf ihr steht Antons Name. Der Wagen gehört zu Nikos eigener Mafia. Er fährt damit zum Hafen.
 
-## Ivo · Der Wagen
+**Franklin Salgado** sucht eine Abrechnung. Das Kartell überweist jeden Monat Löhne an eine Gruppe von Hafenarbeitern, die seit elf Monaten als verschollen gelten. Die letzte Überweisung führt Franklin an den Kai.
 
-Ivo soll ein Auto stehlen und zum Hafen bringen. Seine Bezahlung steckt angeblich in der Sonnenblende. Dort findet er die Abrechnung einer Nachtschicht mit dem Namen seines Bruders. Der ist vor elf Monaten auf See verschwunden.
+Hier begegnen sich die drei zum ersten Mal. Die Nummern auf Maras Marken passen zu Nikos Liste. Franklin kann die Zahlungen zuordnen.
 
-## Sol · Die Rechnung
+| Wahl | Schlussbild |
+| --- | --- |
+| **1 · Veröffentlichen** | Die Familien erfahren die Namen der Vermissten. Auf Maras Telefon erscheint eine Drohung. |
+| **2 · Verkaufen** | Niko bekommt Geld für die Suche nach Anton. Der Käufer hat die einzige Kopie, das Konto verschwindet. |
 
-Sol kennt die Konten des Kartells. Jeden Monat geht derselbe Betrag an eine Gruppe von Hafenarbeitern. Alle gelten als verschollen. Er verfolgt die Zahlungen bis zur Übergabe am Kai. Wer die Namen der Toten benutzt, um Geld zu verschieben, hat gerade wieder eine Schicht abgerechnet.
+## Entwurf für Kapitel zwei · Die Rückstellprobe
 
-## Am Kai
+Ein Brief ohne Absender liegt unter dem Scheibenwischer. Darin stecken drei grüne Kaffeebohnen und ein vergilbtes Etikett. Auf der Rückseite steht in Antons Handschrift „Frag sie, was sie geröstet hat.“
 
-Erst hier begegnen sich die drei. Die Nummern auf den Plättchen passen zu Ivos Liste. Sol kann die Überweisungen zuordnen. Niemand hat allein genug Beweise.
+- **Nach der Veröffentlichung** meldet sich eine pensionierte Lagerhalterin bei Mara. Im Keller hat sie noch die Proben der letzten Nachtschicht. Beim Betreten des Speichers erkennt Mara die defekte Seilwinde am Geräusch.
+- **Nach dem Verkauf** führt Niko die Spur des Käufers zu einer Versteigerung in Bremen. Er kann die alte Probenkiste mit dem Geld für die Suche zurückkaufen. Wer das Geld behalten will, muss zuerst die Lagerhalterin finden und ihr die Geschichte vom Wagen erzählen.
 
-**Veröffentlichen** gibt den Familien eine Spur. Für das nächste Kapitel wäre Mara als Quelle in Gefahr. **Verkaufen** bringt Geld für die Suche nach Ivos Bruder. Dafür könnte der Käufer die einzige überprüfbare Kopie verschwinden lassen.
+Am Probentisch in Bremen legt Franklin das Etikett neben die alten Muster. Zwei Tüten tragen dieselbe Chargennummer. Unter dem abgelösten Aufkleber der zweiten steckt das Foto eines Mädchens im Kindersitz von Antons Wagen. Aufgenommen wurde es drei Wochen nach seinem Verschwinden.
 
-Die Folgen beider Wege sind Vorschläge für Kapitel zwei. Siehe [[Drei Perspektiven]] und [[Drei Monate]].
+## Entwurf für Kapitel drei · Wer auf der Liste fehlt
+
+In Berlin erkennt die Mutter des Kindes das Foto. Anton hat sie vor der eigenen Hafenmafia versteckt. Die Zahlungen auf der Liste laufen weiter, weil jemand die neue Adresse der beiden sucht. Niko muss einen seiner Vertrauten zur Rede stellen. Franklin will der Mutter die erste Abrechnung zeigen. Mara muss entscheiden, ob sie den beiden den Treffpunkt verrät.
+
+**Historische Anregung.** Das [Speicherstadtmuseum Hamburg](https://www.shmh.de/ausstellungen/staendige-ausstellungen-speicherstadtmuseum/) zeigt den Hamburger Kaffeehandel und Werkzeuge, mit denen Lagerhalter Warenproben nahmen. Die Probenkiste, Personen und Ereignisse sind erfunden.
+
+[[Drei Perspektiven]] · [[Deutschland]] · [[Drei Monate]]

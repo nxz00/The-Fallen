@@ -4,22 +4,28 @@
 
 ![Nebelwerder](Bilder/Titel.png)
 
-Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara, Ivo und Sol heraus, wer in Hamburg noch an der Nachtschicht verdient.
+Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara Voss, Niko Orlow und Franklin Salgado heraus, wer in Hamburg noch an der Nachtschicht verdient.
 
 ## Spielen
 
 Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgelieferte Linux-Datei wurde auf Arch Linux gebaut. Für andere Systeme empfiehlt sich ein lokaler Neubau.
 
+- **G** zeigt im Hauptmenü die Figuren. **F1** zeigt die Steuerung.
 - **Enter** startet den kurzen Prolog. Folge dem gelben Ziel. Am Ende wählst du mit **1** oder **2**.
 - **F** im Hauptmenü startet die freie Fahrt. **M** öffnet die Deutschlandkarte. Mit **← / →** ein Ziel wählen und mit **Enter** reisen oder mit **M** zur Fahrt zurückkehren. **1 / 2 / 3** wechseln die Figur.
 - **WASD** bewegt oder lenkt, **Maus** dreht zu Fuß, **Shift** sprintet, **E** wechselt zwischen Gehen und Fahren.
-- **F2** schaltet Lite und Plus um. **Esc** pausiert, danach beendet **Q** das Spiel. **R** startet den Prolog neu.
+- **Strg** duckt die Figur. Die **Leertaste** löst zu Fuß einen Sprung aus und zieht im Wagen die Handbremse. **L** schaltet die Scheinwerfer. Vor dem Aussteigen anhalten.
+- **V** ändert den Kameraabstand, **C** halten für den Rückblick. **Pos1** setzt die Neigung zurück.
+- **F2** schaltet Lite und Plus um. **F3** blendet die Anzeige aus, **F4** wechselt die Dämmerung, **F11** schaltet Vollbild um.
+- **Esc** pausiert, danach öffnet **H** das Hauptmenü und **Q** beendet das Spiel. **R** startet den Prolog neu.
 
 ![Spiel](Bilder/Spiel.png)
 
+![Franklin Salgado, Niko Orlow und Mara Voss](Bilder/Figuren.jpg)
+
 ## Was die Karte zeigt
 
-Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Ton, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
+Die freie Fahrt lädt nahe Kacheln aus einem 280 × 475 Kacheln großen Raster. Mit 256 Metern pro Kante sind das rund 8.716 km² einschließlich der Kulissen, die 500-fache Rasterfläche von Version 0.2. Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Ton, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
 
 ![Testkarte](Bilder/Karte.png)
 
@@ -34,7 +40,7 @@ Benötigt werden Bash, Python 3, Rust mit rustc, g++ mit C++17, pkg-config, SDL2
 ./start.sh --benchmark --plus
 ```
 
-Der Grafiktest speichert BMP-Dateien in `.build` und benötigt eine grafische Sitzung. Beim Entpacken eines ZIP-Archivs gegebenenfalls zuvor `chmod +x build.sh start.sh "Das Spiel selbst/TheFallen"` ausführen.
+Der Build prüft Missionen, Fahrphysik und Weltgrenzen. Der Grafiktest speichert BMP-Dateien in `.build` und benötigt eine grafische Sitzung. Beim Entpacken eines ZIP-Archivs gegebenenfalls zuvor `chmod +x build.sh start.sh "Das Spiel selbst/TheFallen"` ausführen.
 
 ## Projektbuch
 

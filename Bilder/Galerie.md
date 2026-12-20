@@ -23,3 +23,17 @@ Für spätere Vergleiche dieselbe Kreuzung bei gleicher Kameraposition unter Lit
 ![[Bilder/Kiosk.jpg|900]]
 
 Die Laterne links unter der Markise stammt aus der Khronos-Sammlung. Herkunft und Anpassungen stehen in [[Modelle]]. Alle Aufnahmen zeigen das Plus-Profil.
+
+## Version 0.3 · Gegenlicht und Dämmerung
+
+![[Bilder/Figuren.jpg|950]]
+
+**G** öffnet die Ansicht von Franklin Salgado, Niko Orlow und Mara Voss. Mit den Pfeiltasten lassen sich alle drei drehen.
+
+![[Bilder/Nacht.jpg|950]]
+
+Mit **F4** die kühlere Lichtstimmung wählen und mit **L** das Licht am eigenen Fahrzeug einschalten.
+
+![[Bilder/Steuerung.jpg|950]]
+
+Die Übersicht ist mit **F1** abrufbar. Details stehen in [[Tasten]].

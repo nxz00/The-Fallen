@@ -11,3 +11,7 @@ rustc --edition 2021 --test "Source Code/story.rs" -o .build/tests
 rustc --edition 2021 -O -C panic=abort --crate-type staticlib "Source Code/story.rs" -o .build/story.a
 python3 "Source Code/lantern.py"
 g++ -std=c++17 -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -Wall -Wextra "Source Code/main.cpp" .build/story.a $(pkg-config --cflags --libs sdl2 gl glu freetype2) -ldl -pthread -s -o "Das Spiel selbst/TheFallen"
+g++ -std=c++17 -O2 Tests/physics.cpp .build/story.a -o .build/physics
+.build/physics
+g++ -std=c++17 -O1 Tests/world.cpp -o .build/world-test
+.build/world-test

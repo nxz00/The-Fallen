@@ -4,24 +4,49 @@ tags: [the-fallen]
 ---
 # Tasten
 
+**F1** öffnet die Tastenübersicht. Mit **F1** oder **Esc** kehrst du zurück.
+
+## Bewegung
+
 | Taste | Zu Fuß | Im Wagen |
 | --- | --- | --- |
-| W / S | Vor / zurück | Gas / bremsen und zurück |
+| W / ↑ | Vorwärts | Gas |
+| S / ↓ | Rückwärts | Bremsen, dann rückwärts fahren |
 | A / D | Seitwärts | Lenken |
-| Maus | Blickrichtung ändern | — |
-| Umschalt | Sprinten | — |
-| E | Am Wagen einsteigen | Aussteigen |
+| ← / → | Drehen | Lenken |
+| Maus | Drehen und Blick neigen | Blick neigen |
+| Umschalt halten | Sprinten | — |
+| Strg halten | Ducken und schleichen | — |
+| Leertaste | Aus dem Stand oder Lauf springen | Handbremse halten |
+| E | Am eigenen Wagen einsteigen | Bei fast stehendem Wagen aussteigen |
+| L | — | Scheinwerfer umschalten |
+
+Zum Springen zuerst **Strg** loslassen. Falls **E** beim Aussteigen keine Wirkung hat, ganz anhalten und auf freien Platz neben den Türen achten.
+
+## Kamera und Bild
+
+| Taste | Wirkung |
+| --- | --- |
+| V | Zwischen drei Kameraabständen wechseln |
+| C halten | Zurückblicken |
+| Pos1 | Kameraneigung zurücksetzen |
+| F2 | Lite und Plus wechseln |
+| F3 | Spielanzeigen ein- oder ausblenden |
+| F4 | Dämmerungsstimmung wechseln |
+| F11 | Vollbild umschalten |
+
+## Menüs und Geschichte
 
 | Situation | Tasten |
 | --- | --- |
-| Hauptmenü | **Enter** für die Geschichte oder **F** für freie Erkundung |
-| Freie Erkundung | **1** Mara, **2** Ivo, **3** Sol |
-| Karte in der freien Erkundung | **M** öffnet und schließt die Übersicht. **←** und **→** wählen eine Stadt. **Enter** startet die Schnellreise. |
+| Hauptmenü | **Enter** für die Geschichte, **F** für freie Fahrt, **G** für die Figurenansicht |
+| Figurenansicht | **← / →** drehen die Figuren, **Esc** kehrt zum Menü zurück |
+| Freie Fahrt | **1** Mara Voss, **2** Niko Orlow, **3** Franklin Salgado |
+| Karte in der freien Fahrt | **M** öffnet und schließt die Übersicht. **← / →** wählen die Stadt. **Enter** startet die Schnellreise. |
 | Schlusswahl im Prolog | **1** veröffentlichen, **2** verkaufen |
-| Unterwegs | **Esc** pausiert, **F2** wechselt zwischen Lite und Plus |
-| Pause | **Enter** setzt fort, **Q** beendet das Spiel |
-| Neustart | **R** startet die Geschichte von vorn. Dabei geht der aktuelle Fortschritt verloren. |
+| Pause | **Esc** zum Pausieren, **Enter** zum Fortsetzen, **H** zum Hauptmenü oder **Q** zum Beenden |
+| Neustart | **R** startet die Geschichte von vorn, auch aus der freien Fahrt. |
 
-Im Storymodus am Zielring brauchst du keine zusätzliche Aktionstaste. Beachte die jeweils eingeblendete Aufgabe, etwa wenn du einen Wagen brauchst.
+Der Fortschritt geht beim Neustart und bei der Rückkehr zum Hauptmenü verloren. Im Storymodus brauchen die Zielringe keine Aktionstaste. Zum Zurückholen von Nikos Wagen musst du mit **E** einsteigen.
 
 [[Spielablauf]] · [[Schnellstart]] · [[Start]]

@@ -55,3 +55,27 @@ Dieselbe kurze Messstrecke wie in Version 0.1 auf dem Pentium 2020M mit Intel HD
 Für diesen Laptop empfiehlt sich Lite. Plus liegt unter dem 60-FPS-Ziel. Auf einer GTX 1060 wurde bisher kein Test durchgeführt. Beim Nachladen und an den Grenzen der Schattenkarte können Details sichtbar wechseln. Die kurzen Messungen ersetzen keine längere Testfahrt.
 
 [[003 - Grafik]] · [[Technik]] · [[Spieltest]]
+
+## 0.3 · Freie Fahrt und drei neue Figuren
+
+- **G** zeigt Franklin Salgado, Niko Orlow und Mara Voss. In [[Drei Perspektiven]] stehen ihre Vorgeschichten. Die neuen Aufträge und Texte gehören zum spielbaren Prolog. Die Kapitel in Bremen und Berlin sind [[Nullfracht|Drehbuchentwürfe]].
+- **F1** öffnet die [[Tasten]]. Neu sind Ducken, Sprung, Handbremse, Rückblick, drei Kameradistanzen, Vollbild, Scheinwerfer und der Wechsel der Dämmerung.
+- Die freie Fahrt umfasst 133.000 Kacheln mit je 256 m Kantenlänge. Die Rasterfläche beträgt 8.716,288 km² einschließlich Kulissen. Die 16 Stadtkerne sind schematisch. Der Prolog bleibt in Hamburg.
+- Das Auto kann seitlich ausbrechen, auf Hindernisse reagieren und beim Bremsen nach vorn nicken. Die Räder rollen, die Vorderräder lenken. Weitere Grenzen stehen in [[Technik]].
+- Himmel, Lichtstreuung, Klinker, Straßenränder, Windräder und Kleidung wurden überarbeitet. Das Plus-Profil ergänzt einen Bildfilter. Die Darstellung bleibt stilisiert. Die [[Galerie]] zeigt Bilder aus dem Spiel.
+
+### Tests des Linux-Builds
+
+Der Rust-Test, die C++-Physiktests und der Test bis zur Entscheidung im Prolog liefen durch. Die Stichprobenprüfung umfasste 6.052.224 Dreiecke. Alle 133.000 Kacheln wurden an ihren Grenzen geprüft. Die 16 Stadtzentren sind per Straße erreichbar.
+
+Messung ohne VSync im versteckten Fenster auf dem Pentium 2020M mit Intel HD Graphics 2500. Pro Lauf wurden 179 Bilder auf der ersten Straße gemessen. Keine Messung einer vollständigen Fernfahrt oder auf einer GTX 1060.
+
+| Profil | Fenster | mittlere Renderleistung | 95. Perzentil |
+| --- | --- | --- | --- |
+| Lite · Lauf 1 | 864 × 486 | 55,7 FPS | 24,04 ms |
+| Lite · Lauf 2 | 864 × 486 | 71,9 FPS | 24,96 ms |
+| Plus | 1280 × 720 | 23,7 FPS | 52,64 ms |
+
+**60 FPS sind auf diesem Laptop nicht durchgehend erreicht.** Lite ist die empfohlene Einstellung. Die höhere Qualität von Plus kostet vor allem bei der Beleuchtung und der Nachbearbeitung Zeit. Die automatische Messung ersetzt keine manuelle Prüfung aller Tasten.
+
+[[004 - Physik und Spielwelt]] · [[Spieltest]] · [[Modelle]]
