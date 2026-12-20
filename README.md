@@ -1,8 +1,8 @@
 # The Fallen
 
-**Version 0.4 · Nullfracht und Kanal 09** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
+**Version 0.5 · Nullfracht und Kanal 09** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
 
-![Nebelwerder](Bilder/Titel.png)
+![Nebelwerder](Bilder/Start05.jpg)
 
 Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara Voss, Niko Orlow und Franklin Salgado heraus, wer in Hamburg noch an der Nachtschicht verdient.
 
@@ -10,6 +10,7 @@ Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde
 
 Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgelieferte Linux-Datei wurde auf Arch Linux gebaut. Für andere Systeme empfiehlt sich ein lokaler Neubau.
 
+- **P** öffnet den Schießstand. **4 / 5 / 6** wählen Komet K4, Donner S8 oder Elbe P9. Linksklick feuert, Rechtsklick zoomt, **R** lädt nach und **T** startet die Zeitrunde. Zu Fuß zieht **Q** die Waffe oder steckt sie weg.
 - **G** zeigt im Hauptmenü die Figuren. **F1** zeigt die Steuerung.
 - **Enter** startet den kurzen Prolog. Folge dem gelben Ziel. Am Ende wählst du mit **1** oder **2**.
 - **Enter** nach dem Prolog führt nach Bremen. **B** im Hauptmenü springt direkt zu Maras Variante. Gehe zu den Markierungen und drücke **X**. **Enter** blättert weiter.
@@ -21,6 +22,8 @@ Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgeliefer
 - **F2** schaltet Lite und Plus um. **F3** blendet die Anzeige aus, **F4** wechselt die Dämmerung, **F11** schaltet Vollbild um.
 - **Esc** pausiert, danach öffnet **H** das Hauptmenü und **Q** beendet das Spiel. **R** startet den Prolog neu.
 
+![Komet K4 am Schießstand](Bilder/Komet.jpg)
+
 ![Rösterei 17 in Bremen](Bilder/Bremen.jpg)
 
 Die Rösterei und das Berliner Funkhaus lassen sich mit `./blender.sh --welt` öffnen. Nach dem Speichern überträgt `./blender.sh --export` die Änderungen ins Spiel. Danach das Spiel neu starten.
@@ -29,13 +32,13 @@ Die Rösterei und das Berliner Funkhaus lassen sich mit `./blender.sh --welt` ö
 
 ## Was die Karte zeigt
 
-Die freie Fahrt lädt nahe Kacheln aus einem 280 × 475 Kacheln großen Raster. Mit 256 Metern pro Kante sind das rund 8.716 km² einschließlich der Kulissen, die 500-fache Rasterfläche von Version 0.2. Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Ton, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
+Die freie Fahrt lädt nahe Kacheln aus einem 280 × 475 Kacheln großen Raster. Mit 256 Metern pro Kante sind das rund 8.716 km² einschließlich der Kulissen, die 500-fache Rasterfläche von Version 0.2. Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Dialogton, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
 
 ![Testkarte](Bilder/Karte.png)
 
 ## Bauen und prüfen
 
-Benötigt werden Bash, Python 3, Rust mit rustc, g++ mit C++17, pkg-config, SDL2, klassisches OpenGL mit GLU (für die neuen Lichteffekte GLSL 1.20 und Framebuffer-Objekte), FreeType und eine Systemschrift wie Noto Sans Bold oder DejaVu Sans Bold. Unter Debian/Ubuntu heißen die Entwicklungspakete u. a. `libsdl2-dev libgl-dev libglu1-mesa-dev libfreetype6-dev fonts-dejavu-core`.
+Benötigt werden Bash, Python 3, Rust mit rustc, g++ mit C++17, pkg-config, SDL2, klassisches OpenGL mit GLU (für die neuen Lichteffekte GLSL 1.20 und Framebuffer-Objekte), libpng, FreeType und eine Systemschrift wie Noto Sans Bold oder DejaVu Sans Bold. Unter Debian/Ubuntu heißen die Entwicklungspakete u. a. `libsdl2-dev libgl-dev libglu1-mesa-dev libpng-dev libfreetype6-dev fonts-dejavu-core`.
 
 ```bash
 ./build.sh
@@ -50,4 +53,4 @@ Der Build prüft Missionen, Fahrphysik und Weltgrenzen. Der Grafiktest speichert
 
 In Obsidian diesen Ordner als Vault öffnen und mit [Start](Start.md) beginnen. [Modellquellen und Import](Modelle/Modelle.md) · [Testwerte](Updates/Änderungen.md) · [Steuerung](Steuerung/Tasten.md).
 
-Eigener Code, Modelle und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Für die externe Hafenlaterne gilt CC0, siehe Modellquellen. Das Promptarchiv ist öffentlich. Keine Zugangsdaten oder privaten Notizen einchecken.
+Eigener Code, Modelle und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Für die externe Hafenlaterne und die Poly-Haven-Assets gilt CC0, siehe Modellquellen. Das Promptarchiv ist öffentlich. Keine Zugangsdaten oder privaten Notizen einchecken.

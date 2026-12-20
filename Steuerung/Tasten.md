@@ -63,3 +63,19 @@ Der Fortschritt geht beim Neustart und bei der Rückkehr zum Hauptmenü verloren
 | Zeitfahrt in der nächsten Stadt starten oder abbrechen | T in der freien Fahrt |
 
 Die Zeitfahrt versetzt dich zum Start im Auto. Fahre die sechs Tore in Reihenfolge ab. Die Bestzeit bleibt bis zur Rückkehr ins Hauptmenü oder zum Neustart des Prologs erhalten. Während einer Mission oder Zeitfahrt sind Schnellreise und Figurenwechsel gesperrt.
+
+## Schießstand und Waffen
+
+Im Hauptmenü öffnet **P** den Schießstand in Hamburg. Du stehst an einer festen Linie. **T** startet eine 30-Sekunden-Runde, **P** setzt das freie Training zurück. **Esc** pausiert und **H** bringt dich aus der Pause ins Menü.
+
+| Taste | Funktion |
+| --- | --- |
+| Q zu Fuß | Waffe ziehen oder wegstecken |
+| 4 | Komet K4, automatischer Karabiner |
+| 5 | Donner S8, Schrotflinte |
+| 6 | Elbe P9, Pistole |
+| Linke Maustaste | Schießen, für Dauerfeuer bei der K4 halten |
+| Rechte Maustaste halten | Sicht vergrößern |
+| R mit gezogener Waffe | Nachladen |
+
+In der Spielwelt aktiviert die Waffenwahl die Ich-Perspektive. Beim Einsteigen oder Sturz wird die Waffe weggesteckt. Nur die Scheiben im Training zählen Treffer. Es gibt keine Schadenssimulation für Figuren.

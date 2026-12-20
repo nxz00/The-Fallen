@@ -55,3 +55,11 @@ Sturz mit aktivierter Ragdoll-Physik.
 ![[Bilder/Zeitfahrt.jpg|950]]
 
 Erstes Tor der Zeitfahrt in der freien Erkundung.
+
+## Schießstand in Hamburg
+
+Mit **P** im Hauptmenü starten. Die Bilder zeigen nacheinander Komet K4, Donner S8 und Elbe P9 im Plus-Profil.
+
+![[Bilder/Komet.jpg|950]]
+![[Bilder/Donner.jpg|950]]
+![[Bilder/Elbe.jpg|950]]

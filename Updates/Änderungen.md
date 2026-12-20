@@ -95,3 +95,10 @@ Messung ohne VSync im versteckten Fenster auf dem Pentium 2020M mit Intel HD Gra
 | Plus, 1280 × 720 | 18,6 | 20,5 | 51,02 ms |
 
 Je ein Durchlauf der Hamburger Testsequenz pro Version und Profil. Die Last des Rechners beeinflusst die Messung. Die später aufgenommenen Stadtbilder sind außerhalb der Zeitmessung. Stabile 60 FPS und die Leistung auf einer GTX 1060 sind offen.
+
+## 0.5 · Schießstand am Hafen
+
+- Drei eigene Waffenmodelle, Ich-Perspektive, Zoom, Rückstoß, synthetische Schussgeräusche, Trefferanzeige und Zeitrunde. Siehe [[Tasten]].
+- [[Modelle|Abendpanorama, fotografierte Materialien und Betonbarrieren]]. In Plus wachsen stärker verzweigte Bäume an den Straßen. Für PNG-Texturen braucht der Build libpng.
+- Der Testlauf auf Intel HD Graphics 2500 ergab 52,0 FPS in Lite und 19,4 bis 20,5 FPS in Plus. Diese Werte betreffen die Hamburger Testfahrt. Die späteren Aufnahmen des Schießstands zählen nicht zur Messung.
+- Die Tests prüfen unter anderem Magazinwechsel, das Zeitlimit, Zielreihenfolge und deaktivierte Scheiben außerhalb des Schießstands.

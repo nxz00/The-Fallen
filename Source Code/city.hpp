@@ -55,27 +55,76 @@ struct Port{
         V a{l,y,depth},b{r,y,depth},c{r,y+h,depth},d{l,y+h,depth};
         tint(base);v(a);v(b);tint(top);v(c);v(c);v(d);tint(base);v(a);
     }
-    void linden(float u,float d,float h){
-        box(0x664149,u-.17f,u+.17f,.08f,h-.85f,d-.17f,d+.17f);
-        const int n=high?8:6;
-        for(int layer=0;layer<(high?4:1);layer++){
-            float phase=layer*2.0944f+h;
-            float radius=layer?.92f:1.75f;
-            V mid{u+(layer?1.12f*std::cos(phase):0),h-(layer?1.12f:.44f),d+(layer?1.12f*std::sin(phase):0)};
-            auto point=[&](int i,float angle){
-                float a=6.283185f*(i%n)/n+phase+angle;
-                return V{std::cos(a),0,std::sin(a)}*(radius*(i%2?.92f:1.08f));
-            };
-            for(int i=0;i<n;i++){
-                V top=mid+V{.17f,radius*1.23f,0},lo=mid+V{0,-radius*1.21f,0};
-                V l=mid+point(i,0)+V{0,-.4f,0},r=mid+point(i+1,0)+V{0,-.4f,0};
-                V m=mid+point(i,.35f)*.83f+V{0,radius*.54f,0},o=mid+point(i+1,.35f)*.83f+V{0,radius*.54f,0};
-                float light=.89f+.21f*std::sin(i+phase);
-                tri(shade(0x244b48,light),lo,l,r);
-                tri(shade(0x44784e,light),l,r,m);
-                tri(shade(0x739449,light),r,o,m);
-                tri(shade(layer?0x9ca849:0xbabe58,light),m,o,top);
+    void plantedLinden(float u,float d,float h) const {
+        // Keep foliage independent of the block generator's random sequence.
+        uint32_t state=seed;
+        auto unit=[&](){state=1664525u*state+1013904223u;return (state>>8)/16777216.f;};
+        auto radial=[](float angle){return V{std::cos(angle),0,std::sin(angle)};};
+        auto wood=[&](V a,V b,float r,float tip,int n){
+            V prev=radial(0);
+            for(int i=1;i<=n;i++){
+                V next=radial(6.283185f*i/n);
+                quad(shade(0x624638,.82f+.23f*prev.x+.15f*unit()),
+                     a+prev*r,a+next*r,b+next*tip,b+prev*tip);
+                prev=next;
             }
+        };
+        flat(0x927966,u-.47f,u+.47f,.116f,d-.47f,d+.47f);
+        flat(0x48392f,u-.42f,u+.42f,.12f,d-.42f,d+.42f);
+        V root{u,.12f,d};
+        for(int i=0;i<38;i++){
+            V base=root+V{unit()*.76f-.38f,0,unit()*.76f-.38f};
+            V dir=radial(unit()*6.283185f),w{-dir.z*.046f,0,dir.x*.046f};
+            tri(shade(0x738642,.66f+unit()*.59f),base+w,base+w*(-1),
+                base+dir*.14f+V{0,.12f+unit()*.29f,0});
+        }
+        V fork=root+V{.07f,h*.43f,.04f},leader=fork+V{-.17f,h*.39f,.11f};
+        wood(root,fork,.208f,.125f,9);
+        wood(fork,leader,.128f,.055f,6);
+        float phase=unit()*6.283185f;
+        Color green=unit()<.5f?0x658842:0x527b46;
+        // Spiralling scaffold branches carry overlapping sprays of folded leaves.
+        for(int i=0;i<13;i++){
+            float t=i/12.f;
+            V out=radial(phase+i*2.39996f);
+            V start=fork+(leader+fork*(-1))*(t*.97f);
+            V elbow=start+out*(.64f-.38f*t)+V{0,.63f,0};
+            V end=elbow+out*((.62f+unit()*.64f)*(1-t*t))+V{0,.86f+unit()*.66f,0};
+            wood(start,elbow,.078f,.053f,4);
+            wood(elbow,end,.055f,.018f,3);
+            for(int j=0;j<22;j++){
+                float level=unit()*2-1;
+                V dir=radial(j*2.39996f+phase);
+                V center=end+dir*(std::sqrt(1-level*level)*(.35f+.62f*unit()))+V{0,level*.89f,0};
+                float r=.25f+.27f*unit();
+                V across{-dir.z*r,0,dir.x*r};
+                V stem=center+dir*(-r)+V{0,-r*.55f,0};
+                V tip=center+dir*r+V{0,r*(unit()*2-.48f),0};
+                Color tint=shade(green,.69f+.32f*t+.29f*level+.26f*unit());
+                tri(tint,stem,center+across,tip);
+                tri(shade(tint,1.14f),stem,tip,center+across*(-.85f)+V{0,.18f,0});
+            }
+        }
+    }
+    void linden(float u,float d,float h){
+        if(high){plantedLinden(u,d,h);return;}
+        box(0x664149,u-.17f,u+.17f,.08f,h-.85f,d-.17f,d+.17f);
+        const int n=6;
+        float phase=h,radius=1.75f;
+        V mid{u,h-.44f,d};
+        auto point=[&](int i,float angle){
+            float a=6.283185f*(i%n)/n+phase+angle;
+            return V{std::cos(a),0,std::sin(a)}*(radius*(i%2?.92f:1.08f));
+        };
+        for(int i=0;i<n;i++){
+            V top=mid+V{.17f,radius*1.23f,0},lo=mid+V{0,-radius*1.21f,0};
+            V l=mid+point(i,0)+V{0,-.4f,0},r=mid+point(i+1,0)+V{0,-.4f,0};
+            V m=mid+point(i,.35f)*.83f+V{0,radius*.54f,0},o=mid+point(i+1,.35f)*.83f+V{0,radius*.54f,0};
+            float light=.89f+.21f*std::sin(i+phase);
+            tri(shade(0x244b48,light),lo,l,r);
+            tri(shade(0x44784e,light),l,r,m);
+            tri(shade(0x739449,light),r,o,m);
+            tri(shade(0xbabe58,light),m,o,top);
         }
     }
     // Five-row enamel lettering on the valance. Merge adjacent lit cells.

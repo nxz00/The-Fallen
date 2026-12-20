@@ -20,6 +20,8 @@ constexpr float deg=57.29578f;
 #include "case.hpp"
 BodyFX body;
 Episode episode;
+#include "practice.hpp"
+Practice practice;
 #include "hud.hpp"
 struct View {
     bool hidden=false,lights=false,back=false,blue=false;
@@ -100,7 +102,8 @@ void draw(Game &g,bool high,int fps,float t){
     bool title=g.mode==0;
     bool gallery=g.mode==8;
     if(gallery)p={0,10,3.14159265f};
-    float yaw=gallery?p.yaw:p.yaw+(look.back?3.14159265f:0);
+    bool fpsView=practice.armed&&g.mode!=8;
+    float yaw=gallery?p.yaw:p.yaw+(look.back&&!fpsView?3.14159265f:0);
 
     float d=gallery?4.75f:(g.driving?7.2f:4.1f)*(look.camera==0?1.f:look.camera==1?.59f:1.55f);
     float sx=sinf(yaw),cz=cosf(yaw);
@@ -140,9 +143,10 @@ void draw(Game &g,bool high,int fps,float t){
             for(int j=0;j<3;j++)place({(j-1)*1.48f,10,-look.orbit},false,j);
             return;
         }
+        if(practice.yard){practice.targets();return;}
         place(g.vehicle,true,a.hero,0,0,&g);
         if(body.fallen)body.draw(a.hero);
-        else if(!g.driving)place(p,false,a.hero,g.phase,g.amount,&g);
+        else if(!g.driving&&!fpsView)place(p,false,a.hero,g.phase,g.amount,&g);
         if(g.stage==6){place({-1.3,-95,2.1},false,0);place({1.3,-95,-2.1},false,1);}
     };
     static evening::Sun sun;
@@ -156,9 +160,14 @@ void draw(Game &g,bool high,int fps,float t){
     },actors);
 
     glEnable(GL_DEPTH_TEST);
-    glMatrixMode(GL_PROJECTION);glLoadIdentity();gluPerspective(gallery?38:55+std::min(10.f,fabsf(g.speed)*.23f),16./9,.12,320);
+    float fov=gallery?38:fpsView?(practice.zoom?37:66):55+std::min(10.f,fabsf(g.speed)*.23f);
+    glMatrixMode(GL_PROJECTION);glLoadIdentity();gluPerspective(fov,16./9,.085,320);
     glMatrixMode(GL_MODELVIEW);glLoadIdentity();
     if(title)gluLookAt(-6,11,26,10,3,-12,0,1,0);
+    else if(fpsView){
+        float y=practice.eye(g);
+        gluLookAt(p.x,y,p.z,p.x+sx,y+tanf(practice.pitch),p.z-cz,0,1,0);
+    }
     else if(gallery)gluLookAt(p.x-d*sx,1.18,p.z+d*cz,p.x,.84,p.z,0,1,0);
     else {
         float up=body.fallen?-.83f:g.height*.68f-(g.crouching?.38f:0);
@@ -167,6 +176,10 @@ void draw(Game &g,bool high,int fps,float t){
         gluLookAt(p.x-d*sx,std::max(.35f,1.51f+d*(.26f+lift)+up-tilt*2),p.z+d*cz,
                   p.x+sx*2,1.12+up+tilt*(d+2),p.z-cz*2,0,1,0);
     }
+    GLfloat viewMatrix[16];glGetFloatv(GL_MODELVIEW_MATRIX,viewMatrix);
+    sun.skyPitch=asinf(std::clamp(-viewMatrix[6],-1.f,1.f));
+    sun.skyScale=tanf(fov*.5f/deg);
+    yaw=atan2f(-viewMatrix[2],viewMatrix[10]);
     GLfloat fog[]={1,.74,.57,1};
     glEnable(GL_FOG);glFogi(GL_FOG_MODE,GL_LINEAR);glFogfv(GL_FOG_COLOR,fog);
     glFogf(GL_FOG_START,high?26:14);glFogf(GL_FOG_END,high?200:136);
@@ -176,7 +189,7 @@ void draw(Game &g,bool high,int fps,float t){
     sun.subject(true);
     actors();
     sun.stop();
-    if(g.mode==1&&(!g.roam||episode.active())&&!look.hidden){
+    if(g.mode==1&&!practice.yard&&(!g.roam||episode.active())&&!look.hidden){
         glColor4ub(255,213,74,210);
         glBegin(GL_QUAD_STRIP);
         for(int i=0;i<=64;++i)for(float r:{2.2f,2.47f})
@@ -192,6 +205,7 @@ void draw(Game &g,bool high,int fps,float t){
         glEnd();glPopMatrix();
     }
     if(skyReady)sun.pass(high?sun.clouds:sun.cheap,sun.noise,yaw,look.blue,t,true);
+    if(fpsView){practice.effects(g);practice.hands(g);}
     sun.finish(high,look.blue);
     screen();
     if(g.mode==1&&look.hidden)return;
@@ -253,6 +267,13 @@ int main(int argc,char**argv){
         SDL_Event e;
         while(SDL_PollEvent(&e)){
             if(e.type==SDL_QUIT)run=false;
+            if(e.type==SDL_MOUSEBUTTONDOWN&&g.mode==1&&practice.armed&&e.button.button==SDL_BUTTON_LEFT)practice.pressed=true;
+            if(e.type==SDL_MOUSEMOTION&&g.mode==1&&practice.armed){
+                float scale=practice.zoom?.0011f:.0025f;
+                g.p.yaw+=e.motion.xrel*scale;
+                practice.pitch=std::clamp(practice.pitch-e.motion.yrel*scale,-1.34f,1.34f);
+                continue;
+            }
             if(e.type==SDL_MOUSEMOTION&&g.mode==1){
                 if(!g.driving)g.p.yaw+=e.motion.xrel*.003f;
                 look.lift=std::clamp(look.lift+e.motion.yrel*.0018f,-.65f,.54f);
@@ -271,6 +292,22 @@ int main(int argc,char**argv){
             }
             if(key==SDLK_F1||(key==SDLK_g&&!g.mode)){
                 look.previous=g.mode;look.orbit=0;g.mode=key==SDLK_g?8:7;continue;
+            }
+            if(!g.mode&&key==SDLK_p){look=View{};body=BodyFX{};episode=Episode{};practice.start(g);continue;}
+            if(g.mode==1){
+                if(key==SDLK_q&&!practice.yard&&!g.driving&&!body.fallen){
+                    practice.armed=!practice.armed;practice.pitch=0;practice.pressed=false;continue;
+                }
+                if(key>=SDLK_4&&key<=SDLK_6&&!g.driving&&!body.fallen){
+                    practice.armed=true;practice.r.select(key-SDLK_4+1);continue;
+                }
+                if(practice.armed&&key==SDLK_r){practice.r.reload();continue;}
+                if(practice.yard){
+                    if(key==SDLK_t)practice.r.start();
+                    if(key==SDLK_p)practice.r.reset();
+                    if(key==SDLK_F3)look.hidden=!look.hidden;
+                    if(key!=SDLK_ESCAPE)continue;
+                }
             }
             if((g.mode==0&&key==SDLK_b)||((g.mode==4||g.mode==5)&&key==SDLK_RETURN)){
                 body=BodyFX{};episode.start(g,g.mode==5);continue;
@@ -299,7 +336,7 @@ int main(int argc,char**argv){
                 if(key==SDLK_F3)look.hidden=!look.hidden;
                 if(key==SDLK_HOME)look.lift=0;
             }
-            if(g.mode==2&&key==SDLK_h){g=Game{};look=View{};episode=Episode{};body=BodyFX{};continue;}
+            if(g.mode==2&&key==SDLK_h){practice.close();g=Game{};look=View{};episode=Episode{};body=BodyFX{};continue;}
             switch(key){
                 case SDLK_f: if(!g.mode){g.roam=true;g.travel();}break;
                 case SDLK_m: if(!episode.active()&&!body.fallen&&g.roam&&(g.mode==1||g.mode==6))g.mode=g.mode==1?6:1;break;
@@ -310,7 +347,7 @@ int main(int argc,char**argv){
                 case SDLK_q: if(g.mode!=1)run=false;break;
                 case SDLK_RETURN: if(g.mode==6){g.travel();break;}if(g.mode>=4)g=Game{};if(g.mode!=3)g.mode=1;break;
                 case SDLK_e: if(g.mode==1&&!body.fallen)g.enter();break;
-                case SDLK_r: body=BodyFX{};episode=Episode{};g=Game{};g.mode=1;break;
+                case SDLK_r: practice.close();body=BodyFX{};episode=Episode{};g=Game{};g.mode=1;break;
                 case SDLK_1: case SDLK_2: case SDLK_3:{
                     int id=e.key.keysym.sym-SDLK_1;
                     if(g.roam&&!episode.active()&&!body.fallen&&g.mode==1)g.stage=id;
@@ -327,13 +364,18 @@ int main(int argc,char**argv){
             g.handbrake=g.driving&&k[SDL_SCANCODE_SPACE];
             g.crouching=!g.driving&&(k[SDL_SCANCODE_LCTRL]||k[SDL_SCANCODE_RCTRL]);
             if(g.mode==1&&!g.driving)g.p.yaw+=(k[SDL_SCANCODE_RIGHT]-k[SDL_SCANCODE_LEFT])*dt*2;
-            if(g.mode==1)episode.tick(g,dt);
-            while(dt>0){
+            if(g.mode==1){
+                if(g.driving||body.fallen)practice.armed=false;
+                practice.tick(g,dt);
+                episode.tick(g,dt);
+            }
+            while(dt>0&&!practice.yard){
                 float step=std::min(dt,1.f/120);
                 if(!body.fallen)g.tick(step,(k[SDL_SCANCODE_W]||k[SDL_SCANCODE_UP])-(k[SDL_SCANCODE_S]||k[SDL_SCANCODE_DOWN]),
                        (k[SDL_SCANCODE_D]||(g.driving&&k[SDL_SCANCODE_RIGHT]))-(k[SDL_SCANCODE_A]||(g.driving&&k[SDL_SCANCODE_LEFT])),
                        k[SDL_SCANCODE_LSHIFT]||k[SDL_SCANCODE_RSHIFT]);
                 if(g.mode==1)body.tick(g,step);
+                if(body.fallen||g.driving||g.mode==3)practice.armed=false;
                 dt-=step;
             }
             if(lastMode!=g.mode){lastMode=g.mode;SDL_SetRelativeMouseMode(g.mode==1?SDL_TRUE:SDL_FALSE);}
@@ -364,6 +406,11 @@ int main(int argc,char**argv){
         if(bench&&frames==210){body=BodyFX{};g=Game{};g.roam=true;g.travel();episode.trial(g);}
         if(bench&&frames==211){episode=Episode{};g.mode=9;}
         if(bench&&frames==212){episode.start(g,false);episode.beat=2;g.mode=12;}
+        if(bench&&frames>=213){
+            look=View{};episode=Episode{};practice.start(g);
+            practice.r.select(frames-212);
+            if(frames==214){practice.r.start();practice.r.fire(0,1.59,3,0,0,-1);}
+        }
         draw(g,high,fps,t);
         if(bench){
             glFinish();
@@ -375,7 +422,7 @@ int main(int argc,char**argv){
             }
             if(glGetError()!=GL_NO_ERROR)return 2;
             if(frames>10&&frames!=45&&frames<=190)times.push_back(now()-current);
-            if(frames>=212)run=false;
+            if(frames>=215)run=false;
         }
         SDL_GL_SwapWindow(w);frames++;
         if(!bench&&current-stamp>1){fps=round(frames/(current-stamp));stamp=current;frames=0;}
@@ -386,5 +433,6 @@ int main(int argc,char**argv){
         std::sort(times.begin(),times.end());
         printf("%s render %.1f FPS, p95 %.2f ms\n",high?"Plus":"Lite",times.size()/total,1000*times[times.size()*95/100]);
     }
+    if(practice.sound)SDL_CloseAudioDevice(practice.sound);
     SDL_Quit();
 }

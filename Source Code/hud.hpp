@@ -110,6 +110,37 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
     txt(1061,56,14,high?"F2   PLUS":"F2   LITE",orange);
     txt(1161,56,14,fps?std::to_string(fps)+" FPS":"-- FPS");
     }
+    if(mode==1&&practice.armed){
+        auto &r=practice.r;
+        float spread=6+r.recoil*16;
+        unsigned hit=r.hitTime>0?orange:ivory;
+        for(float sign:{-1.f,1.f}){
+            rect(639+sign*spread,356,2,8,hit);
+            rect(636,359+sign*spread,8,2,hit);
+        }
+        rect(639,359,2,2,hit);
+        glPushMatrix();glTranslatef(practice.yard?-871.f:0.f,practice.yard?0.f:-469.f,0);
+        rect(905,560,340,122,ink,.91);rect(905,560,4,122,orange);
+        txt(926,595,22,r.name(),ivory);
+        txt(1117,595,21,std::to_string(r.ammo[r.weapon])+" / "+std::to_string(r.capacity()),orange);
+        txt(926,630,16,r.reloadTime>0?"Lädt ...":r.ammo[r.weapon]?"LMB   Feuer      RMB   Zielen":"R    Nachladen",muted);
+        txt(926,659,15,"4 / 5 / 6    Wechsel       R    Laden");
+        glPopMatrix();
+        if(practice.yard){
+            rect(34,34,425,126,ink,.9f);rect(34,34,4,126,orange);
+            txt(55,64,16,r.timed?"ZEITRUNDE    /    "+std::to_string(int(ceilf(r.remaining)))+" s":"HAMBURG    /    SCHIESSSTAND",orange,1);
+            txt(55,102,24,std::to_string(r.score)+" Punkte     "+std::to_string(r.hits)+" / "+std::to_string(r.shots)+" Treffer");
+            txt(55,137,15,"T   30 Sekunden      P   Training      Esc   Pause",muted);
+            if(r.finished){
+                rect(393,248,494,194,ink,.95);
+                txt(428,298,19,"RUNDE BEENDET",orange,2);
+                txt(428,353,34,std::to_string(r.score)+" Punkte");
+                txt(428,405,17,"T   Noch einmal         P   Freies Training");
+            }
+            return;
+        }
+        rect(36,409,191,34,ink,.91);txt(49,432,15,"Q   Wegstecken",orange);
+    }
     if(mode==8){
         rect(0,0,1280,82,ink,.84f);
         txt(56,53,23,"NULLFRACHT    /    DIE DREI",ivory,2);
@@ -136,14 +167,15 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         group(84,332,"KAMERA","V    Abstand wechseln        C halten    Rückblick|Pos1    Neigung zurücksetzen|F3    Anzeige        F4    Dämmerung wechseln|F2    Grafikprofil        F11    Vollbild|");
         group(650,332,"SPIEL","Esc    Pause        R    Prolog neu starten|Pause    H    Hauptmenü        Q    Beenden|Freie Fahrt    1 / 2 / 3    Figur wechseln|M    Reisekarte        Pfeile und Enter    Reise|");
         txt(84,519,16,"Z   Stürzen / Aufstehen       X   Spur prüfen       T   Zeitfahrt starten / abbrechen       B   Kapitel 2 im Hauptmenü",orange);
-        button(84,582,"F1    Zurück",154);
+        txt(84,553,16,"P   Schießstand im Menü       Q   Waffe       4 / 5 / 6   Wechsel       R   Laden       Maustasten   Feuer / Zielen",muted);
+        button(84,595,"F1    Zurück",154);
     }else if(mode==0){
         rect(72,322,56,4,orange);
         txt(144,330,15,"HAMBURG   /   NEBELWERDER",ivory,3);
         txt(69,402,69,"THE",orange,-3);
         txt(62,505,134,"FALLEN",ivory,-7);
         txt(74,552,21,"PROLOG   /   NULLFRACHT",ivory,2);
-        button(74,603,"ENTER    Nullfracht",209);button(509,603,"B    Kapitel 2",165);
+        button(74,603,"ENTER    Nullfracht",209);button(509,603,"B    Kapitel 2",165);button(692,603,"P    Schießstand",195);
         button(304,603,"F    Freie Fahrt",187);txt(75,687,16,"G    Figuren         F1    Steuerung");
     }else if(mode==6){
         txt(70,94,15,"FREIE FAHRT    /    TESTKARTE",orange,2);
@@ -222,11 +254,11 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
             txt(1070,663,40,std::to_string(int(std::abs(speed)*3.6f)));
             txt(1172,661,16,"KM/H",orange);
         }else{
-            rect(870,645,374,39,ink,.85f);
-            txt(887,671,14,"WASD   Gehen     SHIFT   Sprint     ESC   Pause");
+            if(!practice.armed){rect(870,645,374,39,ink,.85f);
+            txt(887,671,14,"WASD   Gehen     SHIFT   Sprint     ESC   Pause");}
         }
     }else if(mode==2){
-        txt(78,245,18,roam?"FREIE FAHRT":"NULLFRACHT",orange,3);txt(74,335,76,"PAUSE");
+        txt(78,245,18,practice.yard?"SCHIESSSTAND":roam?"FREIE FAHRT":"NULLFRACHT",orange,3);txt(74,335,76,"PAUSE");
         button(78,394,"ENTER    Weiter",200);txt(78,491,20,"R    Prolog neu starten");txt(78,538,20,"Q    Beenden");txt(78,585,20,"H    Hauptmenü");txt(78,632,20,"F1    Steuerung");
     }else if(mode==12){
         struct Note{const char *title,*line,*reply;};

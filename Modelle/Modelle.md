@@ -73,3 +73,24 @@ Aus dem Projektordner öffnet `./blender.sh --welt` die editierbare Datei [[Stan
 Mit Strg+S speichern, danach im Terminal `./blender.sh --export` ausführen und das Spiel neu starten. Die Datei `Modelle/Standorte.bin` wird ersetzt. Zum Spielen ist Blender selbst entbehrlich. Der Generator `standorte.py` erzeugt die ursprüngliche Szene neu und überschreibt eigene Änderungen. Nur mit Sicherung ausführen.
 
 Als Anregung dienten die kurzen Stadtwege von [Schedule I](https://store.steampowered.com/app/3164500/Schedule_I/) und die Fahrherausforderungen von [Forza Horizon 5](https://forza.net/forzahorizon5). Die beiden Gebäude sind eigene Entwürfe.
+
+## 0.5 · Fotoquellen und Arsenal
+
+Diese vier Assets stammen von Poly Haven und stehen unter [CC0](https://polyhaven.com/license). Der Build verwendet lokale Dateien und lädt nichts nach.
+
+| Vorlage | Einsatz im Spiel |
+| --- | --- |
+| [Asphalt 01](https://polyhaven.com/a/asphalt_01) | 1K-Helligkeit für Körnung, Flecken und Glanz der Fahrbahn in Plus |
+| [Brick Wall 02](https://polyhaven.com/a/brick_wall_02) | Fotografiertes Mauerwerk auf ausgewählten Fassaden in Plus |
+| [Industrial Sunset 02](https://polyhaven.com/a/industrial_sunset_02_puresky) | 2K-Panorama mit angepasster Belichtung für beide Profile und Reflexionen in Plus |
+| [Concrete Road Barrier](https://polyhaven.com/a/concrete_road_barrier) | 3D-Absperrungen am Schießstand mit gespeicherten Oberflächenfarben |
+
+Für eine neue Absperrung die glTF-Datei der 1K-Version, den zugehörigen Binärpuffer und die diffuse JPG-Textur direkt nach `.build/` legen. `python3 Modelle/barrier.py` benötigt ImageMagick und erzeugt die Datei `Modelle/CC0/Barrier.bin`.
+
+Die drei eigenen Waffen sind in `Source Code/armory.hpp` modelliert. `./blender.sh --arsenal` öffnet die editierbare Kopie. Änderungen in Blender fließen hier noch nicht zurück ins Spiel. `blender -b --factory-startup --threads 2 --python-exit-code 1 -P Modelle/arsenal.py` ersetzt diese Kopie aus dem C++-Modell.
+
+### Weitere Recherche
+
+[4D-DRESS](https://eth-ait.github.io/4d-dress/) dokumentiert zeitlich aufeinanderfolgende Scans von Menschen und Kleidung. Wir haben keine Scans übernommen. Die Projektseite allein klärt die Weitergabe der Daten im Spiel nicht. Die [Animationsbibliothek von Quaternius](https://quaternius.com/packs/universalanimationlibrary.html) wäre eine CC0-Quelle für spätere Skelettanimationen. Die Spielfiguren nutzen aktuell eigene bewegliche Segmente.
+
+Bei weiteren Modellen prüfen wir die jeweilige Lizenz. Beispielsweise gestattet die [Fab Standard License](https://www.fab.com/eula) den Vertrieb eingebetteter Inhalte, schränkt aber die eigenständige Weitergabe der Quelldateien ein. Solche Dateien gehören ohne zusätzliche Freigabe nicht in den öffentlichen Vault.

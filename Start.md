@@ -5,7 +5,7 @@ tags: [the-fallen]
 ---
 # The Fallen
 
-**0.4 · Hamburg, Bremen und Berlin**
+**0.5 · Hamburg, Bremen und Berlin**
 
 Mit **B** direkt nach Bremen oder mit **Enter** in Hamburg beginnen. [[Kanal 09]] enthält Spoiler. [[Galerie]] zeigt die neuen Schauplätze.
 

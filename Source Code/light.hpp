@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <GL/glu.h>
 #include "atmosphere.hpp"
+#include <png.h>
+#include <vector>
 
 // Compatibility GLSL, with the original fixed-function renderer as fallback.
 namespace evening {
@@ -22,7 +24,12 @@ void main(){
 })";
 constexpr const char* frag=R"(#version 120
 uniform sampler2DShadow depth;
-uniform sampler2D grain;
+uniform sampler2D grain,road,brick,skyMap;
+uniform float scans;
+vec3 reflectSky(vec3 r){
+    vec2 st=vec2(.565+atan(r.x,-r.z)*.159155,.51-asin(clamp(r.y,0.,1.))*.31831);
+    return texture2D(skyMap,st,2.).rgb;
+}
 uniform float farClip;
 uniform vec3 camera;
 uniform float blue,actor;
@@ -50,15 +57,29 @@ void main(){
         float lane=min(axis.x,axis.y);
         float tire=1.-smoothstep(.07,.46,abs(abs(lane-2.7)-.84));
         c=vec3(.245,.264,.321)+g*.094+wet*.065-tire*.035;
+        if(scans>.5){
+            float bed=texture2D(road,uv*.26).r;
+            float stain=texture2D(road,uv*.038).r;
+            float water=smoothstep(.47,.67,stain+.18*wet-.14*tire);
+            vec3 reflected=reflectSky(reflect(-v,n)+vec3(0.,(bed-.5)*.084,0.));
+            c=vec3(.195,.22,.254)*(.47+bed+stain*.37)-tire*.031;
+            c=mix(c,reflected*(.44+.56*light),(.07+.61*water)*pow(1.-abs(v.y),2.));
+        }
         float glint=pow(max(0.,dot(reflect(-v,n),sun)),9.);
         c+=vec3(1.,.62,.31)*light*glint*(.16+.42*wet+g*.16);
     }else if(world.y>3.1 && abs(n.y)<.1 && c.b>c.r*1.25 && c.b>.28){
-        c+=vec3(.18,.18,.21)*max(0.,reflect(-v,n).y);
+        vec3 r=reflect(-v,n);
+        c=mix(c,reflectSky(r)*vec3(.62,.72,.81),scans*(.38+.44*pow(1.-abs(dot(v,n)),3.)));
+        c+=vec3(.08,.09,.11)*max(0.,r.y);
     }
     float z=1./gl_FragCoord.w;
     vec2 planar=vec2(dot(world.xz,abs(n.zx)),world.y);
     float speck=texture2D(grain,planar*.27).g-.5;
     if(actor<.5 && abs(n.y)<.06 && c.r>c.g*1.13 && world.y>.22 && z<48.){
+        if(scans>.5){
+            vec3 tile=texture2D(brick,planar*vec2(.42,-.42)).rgb;
+            c=mix(c,c*(.31+tile*1.41),.92-.6*smoothstep(29.,48.,z));
+        }else{
         // Staggered courses of weathered clinker brick with filtered mortar.
         vec2 st=planar*vec2(3.2,9.);
         st.x+=mod(floor(st.y),2.)*.5;
@@ -66,6 +87,7 @@ void main(){
         float mortar=smoothstep(.42,.485,max(seam.x-.03,seam.y));
         float patch=texture2D(grain,floor(st)/256.).b;
         c=mix(c*(.7+patch*.26),vec3(.59,.51,.435),mortar*.52*(1.-smoothstep(8.,34.,z)));
+        }
     }
     if(actor<.5&&abs(n.y)>.9&&world.y>.08&&world.y<.12){
         vec2 slab=fract(world.xz*1.6);
@@ -107,6 +129,21 @@ void main(){
     gl_FragColor=vec4(mix(col,haze,fog),gl_Color.a);
 })";
 struct Sun {
+    GLuint surfaces[3]={};
+    static GLuint material(const char *file){
+        png_image p{};p.version=PNG_IMAGE_VERSION;
+        if(!png_image_begin_read_from_file(&p,file))return 0;
+        if(p.width>4096||p.height>2048){png_image_free(&p);return 0;}
+        p.format=PNG_FORMAT_RGB;
+        std::vector<unsigned char> data(PNG_IMAGE_SIZE(p));
+        if(!png_image_finish_read(&p,nullptr,data.data(),0,nullptr))return 0;
+        GLuint id;glGenTextures(1,&id);glBindTexture(GL_TEXTURE_2D,id);
+        glPixelStorei(GL_UNPACK_ALIGNMENT,1);
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGB,p.width,p.height,0,GL_RGB,GL_UNSIGNED_BYTE,data.data());
+        glGenerateMipmap(GL_TEXTURE_2D);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);
+        return id;
+    }
     GLuint full=0,lite=0,shader=0,depth=0,noise=0,fbo=0,cache=0;
     float matrix[16]{};
     bool attempted=false;
@@ -125,6 +162,7 @@ struct Sun {
         if(!vs||!fs)return;
         auto p=glCreateProgram();glAttachShader(p,vs);glAttachShader(p,fs);glLinkProgram(p);
         GLint ok;glGetProgramiv(p,GL_LINK_STATUS,&ok);if(!ok)return;
+        surfaces[2]=material("Modelle/CC0/Himmel.png");
         glGenTextures(1,&noise);glBindTexture(GL_TEXTURE_2D,noise);
         unsigned char data[256*256*3];unsigned seed=1729;
         for(auto &b:data){seed=seed*1664525u+1013904223u;b=seed>>24;}
@@ -201,11 +239,18 @@ struct Sun {
         GLuint p=glCreateProgram();glAttachShader(p,v);glAttachShader(p,f);glLinkProgram(p);
         GLint ok;glGetProgramiv(p,GL_LINK_STATUS,&ok);return ok?p:0;
     }
+    float skyPitch=0,skyScale=.52f;
     void pass(GLuint id,GLuint tex,float x,float y,float z,bool sky=false){
         if(sky){glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);glDepthMask(GL_FALSE);}
         else glDisable(GL_DEPTH_TEST);
         glDisable(GL_FOG);
         glUseProgram(id);glBindTexture(GL_TEXTURE_2D,tex);
+        if(sky){
+            glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,surfaces[2]);
+            glUniform1i(glGetUniformLocation(id,"panorama"),2);
+            glUniform3f(glGetUniformLocation(id,"lens"),skyPitch,skyScale,surfaces[2]!=0);
+            glActiveTexture(GL_TEXTURE0);
+        }
         glUniform3f(glGetUniformLocation(id,"settings"),x,y,z);
         glBegin(GL_QUADS);glVertex3f(-1,-1,1);glVertex3f(1,-1,1);glVertex3f(1,1,1);glVertex3f(-1,1,1);glEnd();
         if(sky){glDepthFunc(GL_LESS);glDepthMask(GL_TRUE);}
@@ -214,6 +259,13 @@ struct Sun {
     bool prepare(bool high){
         init();if(!shader)return false;
         shader=(!high&&lite)?lite:full;
+        static bool loaded=false;
+        if(high&&!loaded){
+            surfaces[0]=material("Modelle/CC0/Asphalt.png");
+            surfaces[1]=material("Modelle/CC0/Klinker.png");
+            loaded=true;
+            printf("Fotomaterialien: %s\n",surfaces[0]&&surfaces[1]&&surfaces[2]?"aktiv":"Fallback");
+        }
         auto &skyPass=high?clouds:cheap;
         if(!skyPass)skyPass=program(high?cloudFragment:simpleSky);
         return skyPass!=0;
@@ -249,6 +301,14 @@ struct Sun {
         glUniformMatrix4fv(glGetUniformLocation(shader,"light"),1,GL_FALSE,matrix);
         glUniform3f(glGetUniformLocation(shader,"camera"),eye(0),eye(4),eye(8));
         glUniform1f(glGetUniformLocation(shader,"farClip"),high?174:127);
+        if(high){
+            static const char *names[]={"road","brick","skyMap"};
+            for(int i=0;i<3;i++){
+                glActiveTexture(GL_TEXTURE2+i);glBindTexture(GL_TEXTURE_2D,surfaces[i]);
+                glUniform1i(glGetUniformLocation(shader,names[i]),2+i);
+            }
+            glUniform1f(glGetUniformLocation(shader,"scans"),surfaces[0]&&surfaces[1]&&surfaces[2]);
+        }
         glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,noise);
         glUniform1i(glGetUniformLocation(shader,"grain"),1);
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,depth);

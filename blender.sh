@@ -3,10 +3,11 @@ set -eu
 cd "$(dirname "$0")"
 args=(--factory-startup --python "$PWD/Modelle/import_blender.py")
 case "${1:-}" in
+  --arsenal) args=("$PWD/Modelle/Arsenal.blend") ;;
   --welt) args=("$PWD/Modelle/Standorte.blend") ;;
   --export) args=(-b "$PWD/Modelle/Standorte.blend" --python-exit-code 1 -P "$PWD/Modelle/standorte_export.py") ;;
   "") ;;
-  *) echo "Aufruf: ./blender.sh [--welt|--export]" >&2; exit 2 ;;
+  *) echo "Aufruf: ./blender.sh [--welt|--arsenal|--export]" >&2; exit 2 ;;
 esac
 if command -v blender >/dev/null; then
     exec blender "${args[@]}"

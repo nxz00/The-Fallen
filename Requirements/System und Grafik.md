@@ -6,7 +6,7 @@ tags: [the-fallen]
 
 ## Erster Prototyp
 
-Für die lokale Linux-Version werden eine grafische Sitzung, ein OpenGL-Treiber mit Unterstützung für klassische OpenGL-Aufrufe, SDL2, Maus und Tastatur benötigt. Für den Quellcode kommen Python 3 zum Einlesen der Laterne, Rust und ein C++-Compiler sowie die zum Build passenden Entwicklungsbibliotheken hinzu. Beachte die Build-Hinweise im Projektstamm.
+Für die lokale Linux-Version werden eine grafische Sitzung, ein OpenGL-Treiber mit Unterstützung für klassische OpenGL-Aufrufe, SDL2, libpng, Maus und Tastatur benötigt. Für den Quellcode kommen Python 3 zum Einlesen der Laterne, Rust und ein C++-Compiler sowie die zum Build passenden Entwicklungsbibliotheken hinzu. Beachte die Build-Hinweise im Projektstamm.
 
 ## Zielwerte für spätere Tests
 

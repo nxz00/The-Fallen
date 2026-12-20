@@ -4,7 +4,7 @@ tags: [the-fallen]
 ---
 # Lokale Spielversion
 
-**Nullfracht** ist in Version 0.4 ein Einzelspieler-Prototyp für Linux. Der Ordner enthält nach dem Bauen die ausführbare Datei `TheFallen`. Starte über das Skript im darüberliegenden Projektordner, siehe [[Schnellstart]].
+**Nullfracht** ist in Version 0.5 ein Einzelspieler-Prototyp für Linux. Der Ordner enthält nach dem Bauen die ausführbare Datei `TheFallen`. Starte über das Skript im darüberliegenden Projektordner, siehe [[Schnellstart]].
 
 Beide Grafikprofile gehören zum selben Spiel. Du kannst dieselbe Straße mit demselben Ziel unter beiden Einstellungen abfahren. Siehe [[System und Grafik]].
 
