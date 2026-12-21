@@ -12,7 +12,7 @@
 - `./blender.sh --welt`, `--arsenal` und `--beweis` öffnen die Blender-Dateien. Die zwei neuen Innenräume entstehen in `Source Code/rooms.hpp`. Der Bilddruck ist eine eigene Spieltextur.
 - In `Werkzeuge` installiert `npm ci --ignore-scripts` die festgeschriebenen Abhängigkeiten. `python3 -m http.server 8123 --bind 127.0.0.1` startet das Labor lokal unter http://127.0.0.1:8123. G löst einen Sprung aus. Z richtet die Figur auf. Die 11 verbundenen Körper simuliert Rapier, Three.js stellt sie dar. Im Hauptspiel bleibt die native C++-Physik aktiv.
 - `node session.mjs` prüft Beitritt, Bereitschaft und Verlassen eines lokalen Colyseus-Raums. Es gibt keinen öffentlichen Spielserver.
-- Für den Remotion-Schnitt aus `Werkzeuge` den Ordner `public` anlegen und die Datei `Videos/Gameplay-06.mp4` als `public/Gameplay-06.mp4` verlinken. `npx --no-install remotion studio review.jsx` öffnet die Komposition. Die Aufnahmen selbst stammen aus dem OpenGL-Framebuffer. Remotion ist ein eigenständiges Werkzeug mit eigener Lizenz.
+- In `Werkzeuge` öffnet `npx --no-install remotion studio review.jsx --public-dir=../Videos` die Komposition. Mit `npx --no-install remotion still review.jsx GameplayReview ../.build/review.png --public-dir=../Videos --frame=150 --scale=0.5` lässt sich ein einzelnes Bild prüfen. Die Aufnahmen selbst stammen aus dem OpenGL-Framebuffer. Remotion ist ein eigenständiges Werkzeug mit eigener Lizenz.
 - Die lokalen Zusatzpakete in `.tools` sind von der Veröffentlichung ausgeschlossen. Keine API-Schlüssel im Vault ablegen.
 
 ## Last auslagern
