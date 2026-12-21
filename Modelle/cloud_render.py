@@ -6,6 +6,7 @@ scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
 scene.cycles.samples=10
+scene.cycles.use_denoising=False  # Ubuntu's Blender may omit OpenImageDenoise.
 scene.render.resolution_x=960
 scene.render.resolution_y=540
 scene.render.resolution_percentage=100
