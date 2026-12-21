@@ -1,0 +1,55 @@
+name: The Fallen review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Source Code/**'
+      - 'Modelle/**'
+      - 'Tests/**'
+      - 'build.sh'
+      - '.github/workflows/review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsdl2-dev libgl1-mesa-dev libglu1-mesa-dev libfreetype6-dev libpng-dev fonts-dejavu-core ffmpeg xvfb xauth blender
+      - name: Rebuild procedural assets in a disposable copy
+        run: |
+          mkdir -p .build/cloud
+          cp -r Modelle .build/cloud/
+          blender -b --factory-startup --threads 2 --python-exit-code 1 -P .build/cloud/Modelle/standorte.py
+          test -s .build/cloud/Modelle/Standorte.bin
+          blender -b --factory-startup --threads 2 --python-exit-code 1 -P .build/cloud/Modelle/beweis.py -P Modelle/cloud_render.py
+      - name: Compile and run tests
+        run: bash build.sh
+      - name: Record deterministic footage
+        run: |
+          xvfb-run -a python3 Tests/tour.py
+          mkdir -p Videos
+          python3 Tests/video.py --tour
+          ffprobe -v error -show_streams Videos/Gameplay-07.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: the-fallen-review
+          path: |
+            Videos/Gameplay-07.mp4
+            .build/cloud/Modelle/Standorte.blend
+            .build/evidence.png
+          if-no-files-found: error
+          retention-days: 7
