@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"The Fallen · Build und Tests","type":"process","command":"${workspaceFolder}/build.sh","group":{"kind":"build","isDefault":true},"problemMatcher":"$gcc"},
+    {"label":"The Fallen · Spielen","type":"process","command":"${workspaceFolder}/start.sh","problemMatcher":[]},
+    {"label":"Blender · Beweisstücke","type":"process","command":"${workspaceFolder}/blender.sh","args":["--beweis"],"problemMatcher":[]},
+    {"label":"The Fallen · Browser-Labor","type":"process","command":"python3","args":["-m","http.server","8123","--bind","127.0.0.1","--directory","Werkzeuge"],"problemMatcher":[]}
+  ]
+}

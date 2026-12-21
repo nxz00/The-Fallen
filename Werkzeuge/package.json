@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/sdk": "0.18.10",
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "three": "0.188.0"
+  }
+}

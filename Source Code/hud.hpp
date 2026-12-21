@@ -124,7 +124,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         txt(926,595,22,r.name(),ivory);
         txt(1117,595,21,std::to_string(r.ammo[r.weapon])+" / "+std::to_string(r.capacity()),orange);
         txt(926,630,16,r.reloadTime>0?"Reloading...":r.ammo[r.weapon]?"LMB   Fire      RMB   Aim / scope":"R    Reload",muted);
-        txt(926,659,15,"4 / 5 / 6    Switch       R    Reload");
+        txt(926,659,15,"4 - 8    Switch       R    Reload");
         glPopMatrix();
         if(practice.yard){
             rect(34,34,425,126,ink,.9f);rect(34,34,4,126,orange);
@@ -167,9 +167,9 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         group(84,332,"CAMERA","V    Camera distance        Hold C    Look back|Home    Reset tilt|F3    HUD        F4    Toggle dusk|F2    Graphics preset        F11    Fullscreen|");
         group(650,332,"GAME","Esc    Pause        R    Restart prologue|Paused    H    Main menu        Q    Quit|Free roam    1 / 2 / 3    Switch characters|M    Map        Arrows and Enter    Travel|");
         txt(84,519,16,"Z   Fall / get up       X   Inspect clue       T   Start / cancel time trial       B   Chapter 2 from main menu",orange);
-        txt(84,553,16,"P   Firing range from menu       Q   Draw / holster       4 / 5 / 6   Switch weapons       R   Reload",muted);
+        txt(84,553,16,"P   Firing range from menu       Q   Draw / holster       4 - 8   Switch weapons       R   Reload",muted);
         txt(84,587,16,"J   Toggle trunk       F6   Toggle voices       Left mouse   Fire       Right mouse   Aim / scope",muted);
-        button(84,612,"F1    Back",154);
+        button(84,612,"F1    Back",154);txt(266,642,16,"G   Dive      K   Next car when stopped in free roam      I   Enter or leave buildings at x = ±7, z = 12",ivory);
     }else if(mode==0){
         rect(72,322,56,4,orange);
         txt(144,330,15,"HAMBURG   /   NEBELWERDER",ivory,3);

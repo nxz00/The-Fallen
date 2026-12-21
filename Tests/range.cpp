@@ -47,4 +47,29 @@ int main(){
     r.targets[0]={0,1.55f,-8,.6f};
     r.targets[1]={0,1.55f,-13,.6f};
     assert(shoot()&&r.targets[0].down&&!r.targets[1].down);
+
+    for(int id:{4,5}){
+        r.select(id);
+        r.start();
+        r.select(6);
+        int size=id==4?7:24;
+        assert(r.weapon==id&&r.capacity()==size&&r.ammo[id]==size);
+        assert(r.automatic()==(id==5));
+        assert(!std::strcmp(r.name(),id==4?"Eiche L7":"Falke M24"));
+        for(int i=0;i<size;i++){
+            assert(shoot()&&!shoot()&&r.ammo[id]==size-i-1);
+            assert(r.traces[0].life&&!r.traces[1].life);
+            r.update(id==4?.63f:.08f);
+        }
+        assert(!shoot());
+        r.reload();
+        r.update(1);
+        assert(r.reloadTime&&!shoot());
+        r.select(1);
+        assert(!r.reloadTime&&r.ammo[1]==30&&!r.ammo[id]);
+        r.select(id);
+        r.reload();
+        r.update(2);
+        assert(r.ammo[id]==size&&shoot());
+    }
 }

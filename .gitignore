@@ -7,3 +7,9 @@
 *.log
 
 *.blend[0-9]*
+
+Werkzeuge/node_modules/
+Werkzeuge/public/
+Werkzeuge/out/
+.graphify/
+graphify-out/

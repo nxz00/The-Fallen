@@ -1,0 +1,29 @@
+# Entwicklungsablauf
+
+## Schnell arbeiten
+
+1. Im Projektordner mit `codium .` öffnen. Strg+Umschalt+B baut und prüft das Spiel. Weitere Aufgaben stehen unter „Terminal → Aufgabe ausführen“.
+2. Für kurze Tests `./start.sh --test` und `Tests/browser.sh` verwenden. Der Browser-Test überspringt das Rendern zwischen Prüfpunkten. Nur für einen fertigen Review eine ganze Sequenz aufzeichnen.
+3. Neue Schauplätze erst als einzelne Zelle testen. Bei Fahrzeugen und Figuren immer nur einen Profilwert pro Vergleich ändern. Für Sturztests genügen die simulierten Bewegungen. Keine Stürze selbst nachstellen.
+4. Bei jedem größeren Schritt den Stand, offene Fehler und Messgerät ins Projektbuch schreiben. Git hält die Historie, AGENTS.md die Projektvorgaben. Der lokale Befehl `.tools/extensions/bin/graphify update "Source Code" --no-cluster` erstellt den Quellcodegraphen ohne externes Sprachmodell.
+
+## Lokale Werkzeuge
+
+- `./blender.sh --welt`, `--arsenal` und `--beweis` öffnen die Blender-Dateien. Die zwei neuen Innenräume entstehen in `Source Code/rooms.hpp`. Der Bilddruck ist eine eigene Spieltextur.
+- In `Werkzeuge` installiert `npm ci --ignore-scripts` die festgeschriebenen Abhängigkeiten. `python3 -m http.server 8123 --bind 127.0.0.1` startet das Labor lokal unter http://127.0.0.1:8123. G löst einen Sprung aus. Z richtet die Figur auf. Die 11 verbundenen Körper simuliert Rapier, Three.js stellt sie dar. Im Hauptspiel bleibt die native C++-Physik aktiv.
+- `node session.mjs` prüft Beitritt, Bereitschaft und Verlassen eines lokalen Colyseus-Raums. Es gibt keinen öffentlichen Spielserver.
+- Für den Remotion-Schnitt aus `Werkzeuge` den Ordner `public` anlegen und die Datei `Videos/Gameplay-06.mp4` als `public/Gameplay-06.mp4` verlinken. `npx --no-install remotion studio review.jsx` öffnet die Komposition. Die Aufnahmen selbst stammen aus dem OpenGL-Framebuffer. Remotion ist ein eigenständiges Werkzeug mit eigener Lizenz.
+- Die lokalen Zusatzpakete in `.tools` sind von der Veröffentlichung ausgeschlossen. Keine API-Schlüssel im Vault ablegen.
+
+## Last auslagern
+
+Der Workflow „The Fallen review“ ist für Ubuntu-Runner auf GitHub Actions ausgelegt. Er baut die Stadtmodelle in einer temporären Kopie, rendert das Beweisstück in Blender mit zwei CPU-Threads und zeichnet den Spieltest per Software-OpenGL auf. Läufe sind auf 22 Minuten begrenzt. Alte Läufe für denselben Branch werden abgebrochen. Die erzeugten Dateien sind sieben Tage als Artefakte vorgesehen. Zeiten von Cloud-Rechnern sind kein Iris-Benchmark.
+
+Unreal Engine ist kein Bestandteil dieses Builds. Ein Wechsel würde neue Materialien, Eingaben und eine neue Laufzeit für das Rust-/C++-Spiel verlangen.
+
+## Projektvergleich
+
+- [OpenMW, scene.cpp](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/scene.cpp) trennt Innen- und Außenbereiche. In The Fallen bleibt die Außenposition erhalten, während ein eigener Raum die Bewegung und die Kamera führt.
+- [SuperTuxKart, kart.cpp](https://github.com/supertuxkart/stk-code/blob/master/src/karts/kart.cpp) trennt Fahrparameter und visuelle Reaktionen. In unserem Fahrzeugmodell unterscheiden sich Federung, Masse, Haftung und Bremsen je Wagen.
+- [Jolt, VehicleTest.cpp](https://github.com/jrouwe/JoltPhysics/blob/master/Samples/Tests/Vehicle/VehicleTest.cpp) diente als Vergleich für die Fahrzeugtests. Der Code dieser Projekte wurde nicht kopiert.
+- [ROB RUN auf Steam](https://store.steampowered.com/app/4262460/ROB_RUN/) von Kefir ist eine Referenz für physikbetonte Bewegung. Für The Fallen haben wir eigene Stürze, eine Aufstehbewegung und das Treppenlabor gebaut.

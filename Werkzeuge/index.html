@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fallen · Harbour lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#183642;color:#fff;font:15px system-ui;overflow:hidden}
+canvas{display:block;touch-action:none}header,footer{position:absolute;left:0;width:100%;padding:clamp(16px,4vw,48px);pointer-events:none}
+header{top:0;background:linear-gradient(#10242bc9,transparent)}footer{bottom:0;background:linear-gradient(transparent,#081e26dc);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+small{font:bold 12px monospace;letter-spacing:2px;color:#ffca73}h1{font-size:clamp(26px,4vw,54px);letter-spacing:-.05em;margin:4px 0}
+button{pointer-events:auto;background:#102732de;color:#fff;border:1px solid #ffffff50;border-radius:6px;padding:12px;font:600 14px system-ui;cursor:pointer}
+button:first-child{background:#ffbc55;color:#122934}button:hover{filter:brightness(1.25)}button:disabled{opacity:.55}
+aside{margin-left:auto;font-size:13px;text-shadow:0 1px 3px #000}output{font:14px monospace}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","@dimforge/rapier3d-compat":"./node_modules/@dimforge/rapier3d-compat/dist/rapier.mjs"}}</script>
+<header><small>HAMBURG / HAFEN 07</small><h1>The Fallen</h1><output>Loading physics …</output></header>
+<footer><button id="launch">G · Dive</button><button id="recover">Z · Get up</button><button id="reset">R · Reset</button><aside>Drag to orbit · Scroll to zoom</aside></footer>
+<script type="module" src="./sandbox.mjs"></script>
+</html>

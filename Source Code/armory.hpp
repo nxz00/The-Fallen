@@ -101,13 +101,75 @@ inline void pistol(){
     }
     box({},teal,0,.104f,-.152f,.007f,.011f,.012f);
 }
-inline void draw(int id){
-    if(id<1||id>3)return;
+constexpr int brass=0xdba056, walnut=0x9d5030, lime=0xbade59;
+inline void sights(float front,int color){
+    for(float side:{-1.f,1.f}){
+        box({},rubber,side*.014f,.129f,-.046f,.012f,.026f,.022f);
+        box({},color,side*.014f,.137f,-.034f,.006f,.005f,.003f);
+    }
+    box({},dark,0,.117f,front,.014f,.04f,.018f);
+    box({},color,0,.139f,front,.008f,.009f,.012f);
+}
+inline void leverCarbine(){
+    loft({},walnut,{{-.023f,.024f,.047f,.23f},{.035f,.023f,.139f,.139f},
+        {.072f,.025f,.139f,.139f},{.101f,.017f,.089f,.185f}});
+    box({},rubber,0,.036f,.278f,.052f,.13f,.016f);
+    tube(steel,.09f,-.14f,-.64f,.016f);
+    tube(dark,.053f,-.14f,-.596f,.013f);
+    loft({},walnut,{{.027f,.016f,.105f,-.301f},{.048f,.031f,.124f,-.301f},
+        {.081f,.029f,.124f,-.301f},{.091f,.021f,.121f,-.301f}});
+    for(float z:{-.212f,-.398f,-.567f})
+        box({},z>-.5f?brass:dark,0,.07f,z,z>-.5f?.064f:.038f,.077f,.014f);
+    loft({},brass,{{.025f,.021f,.107f,-.074f},{.047f,.027f,.112f,-.074f},
+        {.1f,.027f,.112f,-.074f},{.116f,.018f,.108f,-.074f}});
+    box({},dark,0,.113f,-.109f,.031f,.013f,.141f);
+    for(float side:{-1.f,1.f}){
+        box({},0x794329,side*.027f,.074f,-.093f,.004f,.035f,.099f);
+        for(int i=0;i<3;i++)box({},brass,side*.03f,.074f,-.062f-i*.031f,.003f,.009f,.009f);
+        for(int i=0;i<4;i++)box({},0x683824,side*.03f,.062f,-.26f-i*.025f,.004f,.02f,.009f);
+    }
+    sights(-.61f,brass);
+}
+inline void action(float cycle){
+    Frame loop=Frame{}.joint({0,.028f,-.084f},1.06f*cycle);
+    box(loop,brass,0,-.045f,.004f,.014f,.092f,.012f);
+    box(loop,brass,0,-.089f,.069f,.014f,.013f,.14f);
+    box(loop,brass,0,-.061f,.134f,.014f,.057f,.012f);
+    box(loop,brass,0,-.035f,.111f,.014f,.012f,.046f);
+    box({},steel,0,.115f,.012f+cycle*.066f,.032f,.017f,.085f);
+}
+inline void compact(){
+    for(float side:{-1.f,1.f})
+        box({},steel,side*.023f,.079f,.103f,.012f,.017f,.218f);
+    box({},rubber,0,.039f,.21f,.059f,.121f,.022f);
+    loft({},0x59695d,{{.023f,.022f,.096f,-.071f},{.051f,.031f,.149f,-.101f},
+        {.108f,.031f,.149f,-.101f},{.122f,.023f,.143f,-.101f}});
+    tube(rubber,.087f,-.245f,-.34f,.026f);
+    tube(lime,.087f,-.307f,-.317f,.027f);
+    box({},rubber,0,.037f,-.199f,.067f,.052f,.089f);
+    for(float side:{-1.f,1.f}){
+        box({},rubber,side*.031f,.094f,-.078f,.004f,.025f,.149f);
+        box({},lime,side*.033f,.066f,-.025f,.004f,.008f,.036f);
+        for(int i=0;i<5;i++)box({},dark,side*.031f,.086f,-.167f-i*.016f,.005f,.03f,.009f);
+    }
+    for(int i=0;i<12;i++)box({},rubber,0,.124f,.027f-i*.022f,.036f,.009f,.013f);
+    sights(-.234f,lime);
+}
+inline void magazine(float reach){
+    Frame mag{{0,-.173f*reach,-.108f},1,0};
+    box(mag,dark,0,-.052f,0,.041f,.186f,.061f);
+    box(mag,lime,0,-.118f,0,.042f,.014f,.062f);
+    box(mag,rubber,0,-.144f,0,.046f,.019f,.068f);
+}
+inline void draw(int id,bool complete=true){
+    if(id<1||id>5)return;
     fallen_mesh::begin();
-    grip(id==1?amber:id==2?red:teal);
+    grip(id==1?amber:id==2?red:id==3?teal:id==4?brass:lime);
     if(id==1)carbine();
     else if(id==2)shotgun();
-    else pistol();
+    else if(id==3)pistol();
+    else if(id==4){leverCarbine();if(complete)action(0);}
+    else {compact();if(complete)magazine(0);}
     fallen_mesh::end();
 }
 }

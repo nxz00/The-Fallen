@@ -79,3 +79,11 @@ Im Hauptmenü öffnet **P** den Schießstand in Hamburg. Du stehst an einer fest
 | R mit gezogener Waffe | Nachladen |
 
 In der Spielwelt aktiviert die Waffenwahl die Ich-Perspektive. Beim Einsteigen oder Sturz wird die Waffe weggesteckt. Nur die Scheiben im Training zählen Treffer. Es gibt keine Schadenssimulation für Figuren.
+
+## 0.7 · Räume, Stürze und Fahrzeuge
+
+- Im Prolog mit **A** vom Start aus bis zur linken Hausseite gehen. **I** öffnet die Wohnung. Auf der gegenüberliegenden Straßenseite liegt die Funkwerkstatt. In den Städten der freien Fahrt wiederholen sich beide Räume an der mittleren Nord-Süd-Straße südlich der zentralen Kreuzung.
+- Innen mit **WASD** und Maus bewegen. Beim Radio unter dem Hafenbild **X** drücken. **I** oder **Esc** führt zum Eingang zurück.
+- **G** springt zu Fuß in einen Sturz. **Z** richtet die Figur wieder auf.
+- **K** wechselt bei Stillstand in der freien Fahrt zwischen Mistral, Fjord und Violet.
+- **7** zieht die Eiche L7, **8** die Falke M24.

@@ -26,7 +26,7 @@ struct Practice {
             seed=seed*1664525u+1013904223u;
             float n=(seed>>16)/32768.f-1;
             bass+=.14f*(n-bass);
-            float f=r.weapon==1?96:r.weapon==2?68:138;
+            float f=r.weapon==1?96:r.weapon==2?68:r.weapon==4?79:r.weapon==5?169:138;
             samples[i]=.32f*(n*expf(-t*58)+(bass+.45f*sinf(t*f*6.28f+4*sinf(t*30)))*expf(-t*f*.19f));
             if(r.hitTime>.17f&&i>650)samples[i]+=.043f*sinf(t*7600)*expf(-10*t);
         }
@@ -101,6 +101,7 @@ struct Practice {
     }
     void hands(const Game&g){
         using namespace fallen_mesh;
+        if(r.weapon==1&&aim>.92f)return;
         glClear(GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
         glMatrixMode(GL_PROJECTION);glLoadIdentity();gluPerspective(58,16./9,.025,4);
@@ -113,22 +114,22 @@ struct Practice {
         float reach=low*sinf(progress*3.141593f);
         float kick=firedWeapon==r.weapon?r.recoil:0;
         float rest=r.weapon==3?-.19f:-.264f;
-        float sight=r.weapon==1?-.216f:r.weapon==2?-.15f:-.121f;
+        float sight=r.weapon==1?-.216f:r.weapon==2?-.15f:r.weapon==3?-.121f:-.148f;
         glTranslatef(.17f*(1-ads)+.04f*low,rest+(sight-rest)*ads+bob-.107f*low,
                      (r.weapon==3?-.40f:-.46f)+kick*.057f-.05f*low);
         glRotatef(10*(1-ads)-13*reach,0,1,0);
         glRotatef(3*(1-ads)+(9-5*ads)*kick-18*low,1,0,0);
         glRotatef(low*39+kick*2,0,0,1);
-        static GLuint mesh[4]={};
+        static GLuint mesh[6]={};
         GLuint &m=mesh[r.weapon];
         if(!m){
             m=glGenLists(1);glNewList(m,GL_COMPILE);
             if(r.weapon==3){begin();armory::grip(armory::teal);end();}
-            else armory::draw(r.weapon);
+            else armory::draw(r.weapon,false);
             glEndList();
         }
         glCallList(m);
-        float pump=0;
+        float pump=0,lever=0;
         if(r.weapon==1){
             glPushMatrix();
             glTranslatef(0,.204f,.004f);
@@ -147,6 +148,14 @@ struct Practice {
             float slide=r.ammo[3]==0?1.f:std::min(1.f,kick*2);
             glPushMatrix();glTranslatef(0,0,.038f*slide);
             begin();armory::pistol();end();glPopMatrix();
+        }else if(r.weapon==4){
+            float cycle=std::clamp((.55f-r.cooldown)/.47f,0.f,1.f);
+            if(firedWeapon==4)lever=powf(sinf(3.141593f*cycle),2);
+            begin();armory::action(lever);end();
+        }else if(r.weapon==5){
+            begin();armory::magazine(reach);
+            box({},armory::steel,-.038f,.098f,-.134f+kick*.17f,.036f,.013f,.024f);
+            end();
         }
         begin();
         if(r.weapon==2){
@@ -156,10 +165,11 @@ struct Practice {
         }
         for(float side:{-1.f,1.f}){
             bool left=side<0;
-            float z=left?(r.weapon==1?-.31f:r.weapon==2?-.36f:-.046f):0;
-            if(left)z+=pump+reach*(r.weapon==3?.05f:.19f);
+            float z=left?(r.weapon==1?-.31f:r.weapon==2?-.36f:r.weapon==4?-.31f:r.weapon==5?-.192f:-.046f):0;
+            if(left)z+=pump+reach*(r.weapon==3?.05f:r.weapon==5?.084f:.19f);
+            else z-=lever*.06f;
             Frame hand{{side*.039f-(left?.028f*reach:0),
-                        (left&&r.weapon!=3?.031f:-.007f)-(left?.16f*reach:0),z}};
+                        (left&&r.weapon!=3?.031f:-.007f)-(left?.16f*reach:.069f*lever),z}};
             int glove=0x343338;
             oval(hand,glove,0,0,0,.035,.053,.061,12);
             for(int j=0;j<4;j++)oval(hand,0x484749,-side*.024f,-.035f+.019f*j,-.036f,.036,.012,.02);
@@ -169,7 +179,7 @@ struct Practice {
             sculpt(hand,0x23242b,{{-.08f,.055f,.059f,.04f,side*.02f},{-.039f,.05f,.055f,.02f}});
         }
         if(r.flash>0){
-            float z=r.weapon==1?-.59f:r.weapon==2?-.71f:-.17f;
+            float z=r.weapon==1?-.59f:r.weapon==2?-.71f:r.weapon==4?-.64f:r.weapon==5?-.34f:-.17f;
             oval({},0xffab3d,0,.085,z-.046,.043,.039,.096);
             oval({},0xfff8b2,0,.085,z-.055,.027,.059,.069);
         }

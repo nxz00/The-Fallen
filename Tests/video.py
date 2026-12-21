@@ -16,7 +16,7 @@ def shot(k):
     # Reconstruct the game's procedural report at the dialogue sample rate.
     seed=123+k
     bass=0
-    freq=[0,96,68,138][k]
+    freq=[0,96,68,138,84,118][k]
     for i in range(int(rate*.3)):
         t=i/rate
         seed=(seed*1664525+1013904223)&0xffffffff
@@ -36,4 +36,4 @@ for l in Path('.build/cues.txt').read_text().splitlines():
 with wave.open('.build/game.wav','wb') as f:
     f.setparams((1,2,rate,0,'NONE','NONE'))
     f.writeframes(track.tobytes())
-subprocess.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{w}x{h}','-framerate','24','-i',str(raw),'-i','.build/game.wav','-vf','vflip','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','22','-c:a','aac','-b:a','96k','-movflags','+faststart','Videos/Gameplay-06.mp4'],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-filter_threads','1','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{w}x{h}','-framerate','24','-i',str(raw),'-i','.build/game.wav','-vf','vflip','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','24','-c:a','aac','-b:a','96k','-movflags','+faststart','Videos/Gameplay-07.mp4' if '--tour' in sys.argv else 'Videos/Gameplay-06.mp4'],check=True)

@@ -7,7 +7,7 @@ struct Game {
     int mode=0,stage=0;
     Pose p{0,12},vehicle{3,5};
     bool driving=false,roam=false,handbrake=false,crouching=false;
-    int selection=0;
+    int selection=0,variant=0;
 
     // SI units. World up is Y, local forward is -Z, yaw increases to the right.
     float speed=0,phase=0,amount=0,height=0,vertical=0;
@@ -71,18 +71,24 @@ struct Game {
         for(float b:{-2.12f,2.12f})if(obstacle(x+s*b,z-c*b))return false;
         return true;
     }
-    static void spring(float &angle,float &rate,float target,float dt){
-        rate+=dt*(152.f*(target-angle)-17.f*rate);
+    void spring(float &angle,float &rate,float target,float dt){
+        float stiffness=variant==1?112.f:variant==2?225.f:152.f;
+        rate+=dt*(stiffness*(target-angle)-1.38f*sqrtf(stiffness)*rate);
         angle=std::clamp(angle+dt*rate,-.09f,.09f);
     }
     void drive(float dt,float f,float r){
-        constexpr float front=1.285f,rear=1.25f,mass=1430.f,inertia=2280.f;
+        constexpr float front=1.285f,rear=1.25f;
+        struct Setup {float mass,inertia,power,grip,compliance,brakes;};
+        constexpr Setup fleet[]={{1430,2280,7.4,1.07,1,10.3},
+                                 {1690,2890,6.1,.98,1.28,9.4},
+                                 {1260,1850,9.6,1.21,.68,11.6}};
+        auto [mass,inertia,power,mu,compliance,brakes]=fleet[std::clamp(variant,0,2)];
         const float v=fabsf(speed),oldSpeed=speed;
         // Brake against the current direction before engaging reverse.
         bool braking=f*speed<0;
-        float drive=braking?0:f*(f>0?7.4f/(1+.029f*v):3.8f);
+        float drive=braking?0:f*(f>0?power/(1+.029f*v):3.8f);
         float drag=.0031f*v*v+.19f+(f==0?.45f:0);
-        float decel=drag+(braking?10.3f:0)+(handbrake?5.8f:0);
+        float decel=drag+(braking?brakes:0)+(handbrake?5.8f:0);
         speed+=dt*(handbrake?0:drive);
         speed-=std::clamp(speed,-decel*dt,decel*dt);
         speed=std::clamp(speed,-10.f,54.f);
@@ -92,9 +98,9 @@ struct Game {
         // Bicycle model. Axle slip is measured perpendicular to each wheel.
         // Combined longitudinal and lateral demand is limited by tire grip.
         float accel=(speed-oldSpeed)/dt;
-        float grip=mass*9.81f*1.07f;
+        float grip=mass*9.81f*mu;
         float frontWeight=std::clamp((rear-.48f*accel/9.81f)/(front+rear),.27f,.76f);
-        float budget=sqrtf(std::max(.08f,1-accel*accel/115.f));
+        float budget=sqrtf(std::max(.08f,1-accel*accel/(brakes*brakes)));
         float sf=sinf(steering),cf=cosf(steering);
         float slipF=(lateral+front*yawRate)*cf-speed*sf;
         float slipR=lateral-rear*yawRate;
@@ -119,17 +125,34 @@ struct Game {
         float vx=s*speed+c*lateral,vz=-c*speed+s*lateral;
         p.yaw=remainderf(p.yaw+turn,6.2831853f);
         impact=std::max(0.f,impact-20*dt);
-        auto resolve=[&](float &normal,float &tangent){
-            impact=std::max(impact,fabsf(normal));
-            tangent*=.88f;normal*=-.13f;yawRate*=.38f;
+        // Find first contact along each axis and limit friction to the
+        // normal impulse, so a glancing scrape preserves forward momentum.
+        auto moveAxis=[&](float &position,float &normal,float &tangent){
+            if(normal==0)return;
+            float start=position,step=normal*dt;
+            position=start+step;
+            if(carSpace(p.x,p.z,p.yaw))return;
+            float lo=0,hi=1;
+            for(int i=0;i<8;i++){
+                float mid=(lo+hi)*.5f;
+                position=start+step*mid;
+                if(carSpace(p.x,p.z,p.yaw))lo=mid;else hi=mid;
+            }
+            position=start+step*lo;
+            float closing=fabsf(normal);
+            impact=std::max(impact,closing);
+            float friction=.31f*closing;
+            tangent-=std::clamp(tangent,-friction,friction);
+            normal=closing<1.f?0:-normal*.13f;
+            yawRate*=std::max(.38f,1.f-.09f*closing);
         };
-        if(carSpace(p.x+vx*dt,p.z,p.yaw))p.x+=vx*dt;else resolve(vx,vz);
-        if(carSpace(p.x,p.z+vz*dt,p.yaw))p.z+=vz*dt;else resolve(vz,vx);
+        moveAxis(p.x,vx,vz);
+        moveAxis(p.z,vz,vx);
         s=sinf(p.yaw);c=cosf(p.yaw);
         speed=vx*s-vz*c;lateral=vx*c+vz*s;
         wheel=remainderf(wheel+dt*speed/.322f,6.2831853f);
-        spring(roll,rollRate,sideAccel*.006f,dt);
-        spring(pitch,pitchRate,std::clamp((speed-oldSpeed)/dt,-25.f,25.f)*.004f,dt);
+        spring(roll,rollRate,sideAccel*.006f*compliance,dt);
+        spring(pitch,pitchRate,std::clamp((speed-oldSpeed)/dt,-25.f,25.f)*.004f*compliance,dt);
         vehicle=p;
     }
     void tick(float dt,float f,float r,bool sprint){

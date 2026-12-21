@@ -65,6 +65,21 @@ struct BodyFX {
         seed(12,0,1.63f,-.025f);
         g.stop();
     }
+    // Apply a forward impulse and pitch about the hips. A second dive
+    // kicks a loose body back up, even when it has landed on its side.
+    void dive(Game &g){
+        if(g.driving||recovering||g.mode!=1)return;
+        if(!fallen)trigger(g);
+        Vec forward{sinf(g.p.yaw),0,-cosf(g.p.yaw)};
+        Vec hip=(pos[0]+pos[6])*.5f;
+        for(int i=0;i<13;i++){
+            Vec r=pos[i]-hip;
+            Vec v=(pos[i]-old[i])*(1/h)+forward*(4.4f+4*r.y);
+            v.y+=3.6f-4*(r.x*forward.x+r.z*forward.z);
+            old[i]=pos[i]-v*(h*std::min(1.f,16.f/std::max(.01f,v.length())));
+        }
+    }
+    float balance=0;
     void constrain(){
         auto link=[&](int i,int j,float min,float max=0){
             Vec d=pos[i]-pos[j];
@@ -92,6 +107,13 @@ struct BodyFX {
         for(int i=0;i<13;i++){
             Vec p=pos[i];
             pos[i]=p+(p-old[i])*.995f+Vec{0,-9.81f*h*h,0};
+            // Reach out and plant the feet during the first instant of a fall.
+            if(balance>0){
+                float side=i<6?-1.f:1.f;
+                Vec right{cosf(g.p.yaw),0,sinf(g.p.yaw)};
+                if(i%6==5)pos[i]=pos[i]+(right*(side*22)+Vec{0,26,0})*(h*h);
+                if(i%6==2)pos[i]=pos[i]+(pos[12]-p-Vec{0,1.8f,0})*(34*h*h);
+            }
             old[i]=p;
         }
         for(int pass=0;pass<8;pass++){
@@ -107,7 +129,10 @@ struct BodyFX {
                         float friction=.68f*std::max(9.81f*h*h,old[i].y-floor);
                         if(slip>0)old[i]=old[i]+(p-old[i])*std::min(1.f,friction/slip);
                     }
-                    if(pass==7)old[i].y=floor;
+                    if(pass==7){
+                        float drop=old[i].y-floor;
+                        old[i].y=floor-(drop>1.6f*h?.18f*drop:0.f);
+                    }
                 }
                 carContact(g,p,i);
                 if(pass==7&&g.obstacle(p.x,p.z)){
@@ -115,16 +140,31 @@ struct BodyFX {
                 }
             }
         }
+        balance=std::max(0.f,balance-h);
         Vec centre=(pos[0]+pos[6])*.5f;
         if(g.footSpace(centre.x,centre.z)){g.p.x=centre.x;g.p.z=centre.z;}
     }
     void tick(Game &g,float dt){
         if(dt<=0)return;
         dt=std::min(dt,.1f);
-        if(!fallen&&!g.driving&&g.mode==1&&g.hitX*g.hitX+g.hitZ*g.hitZ>36){
-            // Carry tangential momentum, rebound from the blocked axis.
-            g.walkX-=.48f*g.hitX;g.walkZ-=.48f*g.hitZ;
-            trigger(g);
+        float impact=hypotf(g.hitX,g.hitZ);
+        if(!fallen&&!g.driving&&g.mode==1&&impact>3.1f){
+            if(impact<=6){
+                // Catch a walking stumble with a short corrective step.
+                g.walkX-=.36f*g.hitX;
+                g.walkZ-=.36f*g.hitZ;
+                spin+=2.8f;
+                lift=-.55f;
+            }else{
+                Vec normal{-g.hitX/impact,0,-g.hitZ/impact};
+                g.walkX-=.38f*g.hitX;g.walkZ-=.38f*g.hitZ;
+                trigger(g);
+                balance=.20f;
+                for(int i=0;i<13;i++){
+                    float y=pos[i].y-pos[0].y;
+                    old[i]=old[i]-(normal*(impact*.48f*y)+Vec{0,1.25f,0})*h;
+                }
+            }
         }
         if(fallen){
             if(recovering){

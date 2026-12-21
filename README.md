@@ -1,12 +1,16 @@
 # The Fallen
 
-**Version 0.6 · Zero Cargo und Side B** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
+**Version 0.7 · Zero Cargo und Side B** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
 
 ![Nebelwerder](Bilder/Start05.jpg)
 
 Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara Voss, Niko Orlow und Franklin Salgado heraus, wer in Hamburg noch an der Nachtschicht verdient.
 
-## Version 0.6
+## Version 0.7
+
+[Gameplay 0.7](Videos/Gameplay-07.mp4) · [Gameplay 0.6](Videos/Gameplay-06.mp4) · [Werkzeuge und Projektvergleich](Anleitung/Entwicklungsablauf.md)
+
+Im Prolog nach links zur Wohnung oder nach rechts zur Funkwerkstatt gehen. **I** öffnet die Räume. **X** spielt die Nachricht am Radio ab. **G** löst einen Hechtsprung aus. In der freien Fahrt schaltet **K** im Stand zwischen drei Fahrzeugen um. **7** und **8** wählen die beiden neuen Waffen.
 
 Das Spiel spricht Englisch. Für die Vertonung sind weder Anmeldung noch Internetverbindung erforderlich. **F6** schaltet die Stimmen um. Die einzige Ziel-GPU ist Intel Iris im gewünschten ThinkPad-T15-Profil mit Core i5 der 10. Generation und 16 GB RAM. Die Leistung auf der Zielhardware ist noch offen.
 

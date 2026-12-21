@@ -61,5 +61,20 @@ int main(){
             }
         }
     }
+    Game g;g.mode=1;g.vehicle={32,32};
+    BodyFX fx;
+    g.hitZ=-3.8f;fx.tick(g,BodyFX::h);
+    assert(!fx.fallen&&g.walkZ>0);
+    g.stop();g.jump();fx.dive(g);
+    assert(fx.fallen);
+    bool inverted=false;
+    for(int frame=0;frame<480;frame++){
+        fx.tick(g,BodyFX::h);
+        inverted|=fx.pos[12].y<fx.pos[2].y;
+        for(auto p:fx.pos)assert(p.y>=.04f&&!g.obstacle(p.x,p.z));
+    }
+    assert(inverted&&fx.pos[12].y<.5f);
+    fx.dive(g);fx.tick(g,BodyFX::h);
+    assert(fx.pos[0].y>fx.old[0].y);
     puts("Ragdoll OK");
 }

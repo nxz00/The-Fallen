@@ -94,3 +94,9 @@ Die drei eigenen Waffen sind in `Source Code/armory.hpp` modelliert. `./blender.
 [4D-DRESS](https://eth-ait.github.io/4d-dress/) dokumentiert zeitlich aufeinanderfolgende Scans von Menschen und Kleidung. Wir haben keine Scans übernommen. Die Projektseite allein klärt die Weitergabe der Daten im Spiel nicht. Die [Animationsbibliothek von Quaternius](https://quaternius.com/packs/universalanimationlibrary.html) wäre eine CC0-Quelle für spätere Skelettanimationen. Die Spielfiguren nutzen aktuell eigene bewegliche Segmente.
 
 Bei weiteren Modellen prüfen wir die jeweilige Lizenz. Beispielsweise gestattet die [Fab Standard License](https://www.fab.com/eula) den Vertrieb eingebetteter Inhalte, schränkt aber die eigenständige Weitergabe der Quelldateien ein. Solche Dateien gehören ohne zusätzliche Freigabe nicht in den öffentlichen Vault.
+
+## Hafenbild
+
+`Modelle/Hafenbild.png` ist die Wandgrafik beider Innenräume. Erzeugt mit dem integrierten Imagegen-Werkzeug. Verwendeter Prompt im Wortlaut:
+
+> Use case: photorealistic-natural. Original game asset. Straight-on flat scan of a full-bleed vintage landscape art print, atmospheric northern German industrial shipping port in light evening fog, two skeletal loading cranes, rust-red cargo vessel and weathered warehouses reflected in moody blue water, one faded strip of orange sunset. Horizontal 3:2, richly detailed analog documentary photograph, no border, no frame, no lettering or branding, no people. Intended as a wall print in a game apartment.

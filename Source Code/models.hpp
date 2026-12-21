@@ -265,7 +265,8 @@ inline void person(int id,float phase,float amount,float crouch=0,int part=0,flo
     end();
 }
 inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
-                float trunk=0,float door=0,float stop=0,float blink=0){
+                float trunk=0,float door=0,float stop=0,float blink=0,int variant=0){
+    const bool estate=variant==1,sport=variant==2;
 #ifndef FALLEN_EXPORT
     auto tilt=[&](){
         glPushMatrix();glTranslatef(0,.35f,0);glRotatef(roll*57.29578f,0,0,1);
@@ -275,7 +276,7 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
 #endif
     using namespace fallen_mesh;
     begin();
-    const int paint=id==0?0xff542c:id==1?0x25cad1:id==2?0xffe6bc:0xf2bc34;
+    const int paint=estate?0x278b80:sport?0x7049dc:id==0?0xff542c:id==1?0x25cad1:id==2?0xffe6bc:0xf2bc34;
     auto gloss=[&](int mix){
         int c=0;
         for(int i:{0,8,16})c|=((((paint>>i)&255)*(100-mix)+255*mix)/100)<<i;
@@ -284,8 +285,9 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
     auto quad=[](int col,V a,V b,V c,V d){emit(col,a,b,c);emit(col,c,d,a);};
     Frame f;
     // Rotate the complete deck and wing around the transverse hinge.
-    Frame lid=f.joint({0,.841f,1.43f},-1.42f*std::clamp(trunk,0.f,1.f));
-    lid.p=lid.apply({0,-.841f,-1.43f});
+    float hinge=estate?1.49f:.841f;
+    Frame lid=f.joint({0,hinge,1.43f},-1.42f*std::clamp(trunk,0.f,1.f));
+    lid.p=lid.apply({0,-hinge,-1.43f});
     float angle=1.13f*std::clamp(door,0.f,1.f);
     auto swing=[&](V v){
         float x=v.x+.94f,z=v.z+.64f;
@@ -297,6 +299,14 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
     Station shell[]={{-2.08,.73,.545},{-1.96,.89,.608},{-1.62,.96,.683},
         {-1.29,.99,.739},{-.93,.952,.748},{-.64,.938,.75},{.56,.94,.792},
         {.89,.98,.806},{1.25,1.01,.833},{1.43,.992,.822},{1.62,.974,.811},{1.94,.907,.797},{2.02,.806,.764}};
+    if(estate){
+        for(int i=8;i<=12;i++)shell[i].w=.97f;
+        shell[12].y=.815f;
+    }else if(sport){
+        shell[0].w=.84f;
+        shell[2].y=.61f;
+        shell[3].w=shell[8].w=1.046f;
+    }
     auto point=[](Station p,int side,int n){
         float w[]={.80f,.85f,.88f,.95f,.97f,1,.965f,.875f,.71f,0};
         float y[]={.13f,.181f,.284f,.404f,p.y-.136f,p.y-.085f,p.y-.036f,p.y-.01f,p.y,p.y+.019f};
@@ -364,22 +374,56 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
     box(tape,0xef5529,0,.031,-.047,.267,.005,.028);
     for(int s:{-1,1})oval(tape,ink,.063*s,.036,.012,.024,.004,.024);
     // Tinted glass and pillars follow a tapered fastback profile.
+    if(estate){
+        loft(f,0x1c3341,{{.72,.87,1.22,.21},{1.43,.755,.89,.54}},.91f);
+        loft(f,paint,{{1.418,.78,.92,.54},{1.49,.73,.89,.54}},.92f);
+        box(lid,0x233d4d,0,1.12,1.74,1.47,.60,.46);
+        box(lid,paint,0,1.445,1.71,1.54,.092,.56);
+        box(lid,ink,0,1.373,1.976,1.4,.046,.026);
+        box(lid,stop>.5f?0xff9273:0xc93339,0,1.375,1.993,.69,.028,.012);
+        box(lid,ink,.12,.92,1.98,.72,.035,.024);
+    }else if(sport){
+        loft(f,0x17223e,{{.711,.865,1.255,.214},{.813,.834,1.157,.217},
+             {1.037,.714,.746,.196},{1.117,.662,.535,.179}},.858f);
+        loft(f,ink,{{1.105,.695,.599,.187},{1.164,.57,.485,.182}},.83f);
+        box(f,ink,0,.137,-2.015,1.89,.062,.27);
+        for(int i=-3;i<=3;i++)box(f,ink,i*.136,.184,1.963,.028,.15,.28);
+    }else{
     loft(f,0x20354c,{{.711,.865,1.255,.214},{.813,.834,1.157,.217},
         {1.119,.714,.746,.196},{1.232,.662,.535,.179}},.858f);
     loft(f,paint,{{1.213,.695,.599,.187},{1.264,.643,.506,.182},{1.28,.506,.451,.18}},.83f);
+    }
     for(int s:{-1,1}){
         auto side=[&](float x,float y,float z){return V{s*x,y,z};};
         auto panel=[&](int col,V a,V b,V c,V d){
             if(s==1)quad(col,a,b,c,d);else quad(col,a,d,c,b);
         };
-        panel(0x526581,side(.815,.88,-.676),side(.676,1.21,-.218),side(.676,1.21,.56),side(.74,1.067,.855));
-        panel(0x90a1b6,side(.679,1.203,-.214),side(.672,1.22,-.211),side(.672,1.22,.577),side(.679,1.203,.576));
-        panel(ink,side(.857,.774,.125),side(.675,1.226,.187),side(.675,1.226,.255),side(.857,.774,.22));
-        panel(paint,side(.853,.761,-.963),side(.682,1.23,-.333),side(.682,1.23,-.241),side(.853,.761,-.831));
-        panel(paint,side(.844,.79,1.061),side(.684,1.236,.523),side(.65,1.236,.746),side(.796,.79,1.432));
-        panel(0x7286a1,side(.58,1.211,.773),side(.619,1.12,.956),side(0,1.12,.956),side(0,1.211,.773));
-        panel(0x435873,side(.619,1.12,.956),side(.704,.931,1.22),side(0,.931,1.22),side(0,1.12,.956));
-        panel(0x546781,side(.588,1.218,-.393),side(.695,.919,-.827),side(0,.919,-.827),side(0,1.218,-.393));
+        auto glass=[&](float x,float y,float z){
+            return side(x,.78f+(y-.78f)*(sport?.75f:1.f),z);
+        };
+        if(estate){
+            panel(paint,side(.87,.75,-.99),side(.771,1.445,-.365),side(.771,1.445,-.25),side(.87,.75,-.83));
+            for(float z:{.49f,1.33f})
+                panel(ink,side(.875,.78,z),side(.77,1.44,z),side(.77,1.44,z+.085),side(.875,.78,z+.085));
+            box(f,ink,s*.608,1.535,.57,.047,.061,1.59);
+            for(float z:{-.12f,1.25f})box(f,ink,s*.608,1.492,z,.071,.087,.13);
+            box(lid,paint,s*.764,1.128,1.746,.084,.646,.46);
+            box(f,ink,s*.949,.712,1.092,.036,.034,.151);
+        }else{
+        panel(0x526581,glass(.815,.88,-.676),glass(.676,1.21,-.218),glass(.676,1.21,.56),glass(.74,1.067,.855));
+        panel(0x90a1b6,glass(.679,1.203,-.214),glass(.672,1.22,-.211),glass(.672,1.22,.577),glass(.679,1.203,.576));
+        panel(ink,glass(.857,.774,.125),glass(.675,1.226,.187),glass(.675,1.226,.255),glass(.857,.774,.22));
+        panel(paint,glass(.853,.761,-.963),glass(.682,1.23,-.333),glass(.682,1.23,-.241),glass(.853,.761,-.831));
+        panel(paint,glass(.844,.79,1.061),glass(.684,1.236,.523),glass(.65,1.236,.746),glass(.796,.79,1.432));
+        panel(0x7286a1,glass(.58,1.211,.773),glass(.619,1.12,.956),glass(0,1.12,.956),glass(0,1.211,.773));
+        panel(0x435873,glass(.619,1.12,.956),glass(.704,.931,1.22),glass(0,.931,1.22),glass(0,1.12,.956));
+        panel(0x546781,glass(.588,1.218,-.393),glass(.695,.919,-.827),glass(0,.919,-.827),glass(0,1.218,-.393));
+        }
+        if(sport){
+            box(f,ink,s*.964,.342,.747,.09,.19,.33);
+            box(f,0xf5bd38,s*.996,.197,0,.035,.031,1.87);
+            box(lid,ink,s*.82,1.107,1.857,.042,.163,.325);
+        }
         box(f,ink,.881*s,.836,-.618,.184,.034,.078);
         box(f,paint,1.01*s,.873,-.65,.211,.106,.152);
         box(f,0x93a2b3,1.01*s,.873,-.57,.176,.074,.011);
@@ -387,6 +431,7 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
         box(f,paint,.948*s,.234,0,.092,.03,1.85);
         if(s==-1 && angle>0){
             auto face=[&](int color,V a,V b,V c,V d){
+                for(V *v:{&a,&b,&c,&d})if(v->y>.78f)v->y=.78f+(v->y-.78f)*(sport?.75f:estate?1.44f:1.f);
                 quad(color,swing(a),swing(b),swing(c),swing(d));
             };
             face(ink,{-.83,.77,-.64},{-.67,1.22,-.207},{-.67,1.22,.55},{-.83,.78,.56});
@@ -398,7 +443,7 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
         box(f,ink,.524*s,.452,-2.078,.41,.131,.026);
         box(f,white,.526*s,.473,-2.093,.372,.059,.012);
         box(f,blink>.5f?0xffad21:0x995425,.699*s,.42,-2.094,.023,.049,.012);
-        box(lid,ink,.524*s,.847,1.864,.052,.15,.117);
+        if(!estate)box(lid,ink,.524*s,sport?.949:.847,1.864,.052,sport?.358:.15,.117);
         box(f,ink,.599*s,.584,2.025,.445,.203,.038);
         box(f,0xb02139,.589*s,.592,2.05,.405,.144,.012);
         for(int n=0;n<3;n++)box(f,stop>.5f?0xff9982:0xe33839,(.478+n*.108)*s,.593,2.061,.064,.108,.012);
@@ -442,8 +487,13 @@ inline void car(int id,float spin=0,float steer=0,float pitch=0,float roll=0,
     }
     box(f,ink,0,.31,-2.082,1.323,.124,.044);
     box(f,ink,0,.158,-2.03,1.67,.05,.22);
+    if(sport){
+        box(lid,ink,0,1.114,1.857,1.65,.058,.254);
+        box(lid,0xf5bd38,0,1.137,1.98,1.65,.026,.022);
+    }else if(!estate){
     box(lid,ink,0,.908,1.857,1.694,.036,.189);
     box(lid,paint,0,.934,1.862,1.727,.019,.181);
+    }
     box(f,0x191b28,0,.58,2.024,1.51,.19,.049);
     box(f,stop>.5f?0xff6d59:0x83182d,0,.633,2.054,.815,.029,.012);
     box(f,0xffd5a9,0,.556,2.054,.076,.042,.016);

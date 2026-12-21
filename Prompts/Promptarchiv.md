@@ -12,6 +12,9 @@ tags: [the-fallen]
 5. [[005 - Arbeitsweise und Blender]] → [[Modelle]]
 6. [[006 - Open World und Physik]] → [[Kanal 09]]
 7. [[007 - Grafik und Arsenal]] → [[Modelle]]
+8. [[008 - Werkzeuge und Korrekturen]]
+9. [[009 - Stimmen und Iris]]
+10. [[010 - Räume und Plugins]]
 
 Für weitere Wünsche im Ordner **Prompts** eine fortlaufend nummerierte Notiz anlegen, hier verlinken und bei der Umsetzung den Eintrag in [[Änderungen]] ergänzen. Der Ordner erfasst neue Chats nicht automatisch.
 

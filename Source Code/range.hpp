@@ -7,7 +7,8 @@ class Range {
     struct Spec {const char *name; int size; float interval,load,kick;};
     static constexpr Spec guns[]={
         {"",0,0,0,0},{"Komet K4",30,.105f,1.55f,.52f},
-        {"Donner S8",8,.76f,2.25f,1.f},{"Elbe P9",15,.23f,1.1f,.68f}
+        {"Donner S8",8,.76f,2.25f,1.f},{"Elbe P9",15,.23f,1.1f,.68f},
+        {"Eiche L7",7,.62f,1.9f,.88f},{"Falke M24",24,.075f,1.32f,.32f}
     };
     float elapsed=0;
 public:
@@ -19,13 +20,13 @@ public:
     }};
     std::array<Trace,9> traces{};
     int weapon=1,score=0,hits=0,shots=0;
-    int ammo[4]={0,guns[1].size,guns[2].size,guns[3].size};
+    int ammo[6]={0,guns[1].size,guns[2].size,guns[3].size,guns[4].size,guns[5].size};
     float recoil=0,reloadTime=0,cooldown=0,hitTime=0,remaining=30,flash=0;
     bool timed=false,finished=false;
 
     int capacity()const{return guns[weapon].size;}
     const char *name()const{return guns[weapon].name;}
-    bool automatic()const{return weapon==1;}
+    bool automatic()const{return weapon==1||weapon==5;}
     void reset(){*this=Range{};}
     void start(){
         int selected=weapon;
@@ -34,8 +35,9 @@ public:
         timed=true;
     }
     void select(int id){
-        if(id<1||id>3||id==weapon)return;
+        if(id<1||id>5||id==weapon)return;
         weapon=id;
+        recoil=flash=0;
         reloadTime=0;
     }
     void reload(){

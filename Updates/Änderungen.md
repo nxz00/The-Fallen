@@ -102,3 +102,14 @@ Je ein Durchlauf der Hamburger Testsequenz pro Version und Profil. Die Last des 
 - [[Modelle|Abendpanorama, fotografierte Materialien und Betonbarrieren]]. In Plus wachsen stärker verzweigte Bäume an den Straßen. Für PNG-Texturen braucht der Build libpng.
 - Der Testlauf auf Intel HD Graphics 2500 ergab 52,0 FPS in Lite und 19,4 bis 20,5 FPS in Plus. Diese Werte betreffen die Hamburger Testfahrt. Die späteren Aufnahmen des Schießstands zählen nicht zur Messung.
 - Die Tests prüfen unter anderem Magazinwechsel, das Zeitlimit, Zielreihenfolge und deaktivierte Scheiben außerhalb des Schießstands.
+
+## 0.6 · Side B
+
+Englische Spieloberfläche und 22 vorproduzierte Dialogabschnitte. Animierter Kofferraum, Seitentür, Blinklicht, Zielfernrohr und Aufstehen. Die optionalen Beweisstücke erweitern beide Enden. [[Spieltest]] beschreibt die Browsersteuerung.
+
+## 0.7 · Hafenwohnung und Werkstatt
+
+- Zwei wiederverwendbare Innenräume mit Möbelkollisionen und zwei abspielbaren Nachrichten. Die Testfahrt prüft beide Raumkennungen und gesammelten Hinweise.
+- Drei Fahrzeugvarianten, fünf Waffen, ein Hechtsprung und neue Aufprallreaktionen. [[Tasten]] enthält die Bedienung.
+- Die native Aufnahme umfasst 884 gerenderte Bilder bei 24 Bildern pro Sekunde. Der separate Playwright-Test hat 916 Simulationsschritte durchlaufen. Die Grafik ist weiterhin stilisiert. Das Leistungsziel auf Intel Iris wurde nicht gemessen.
+- [[Entwicklungsablauf]] erklärt das Browserlabor, die Projektwerkzeuge und den Vergleich mit anderen Open-Source-Spielen. Das Promptarchiv ist um [[010 - Räume und Plugins]] und die vorherigen Ergänzungen gewachsen.

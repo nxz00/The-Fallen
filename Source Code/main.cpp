@@ -68,8 +68,8 @@ void place(Pose q,bool autoModel,int id,float phase=0,float amount=0,const Game*
     glBegin(GL_TRIANGLE_FAN);
     for(int i=0;i<=32;i++)glVertex3f((autoModel?1.37:.55)*cosf(i*.19635),.014,(autoModel?2.48:.37)*sinf(i*.19635));
     glEnd();
-    if(active && autoModel && (active->driving||night.lid>0||night.door>0||night.blink>0)){
-        car(id,active->wheel,active->steering,active->pitch,active->roll,night.lid,night.door,night.brake,night.blink>0&&fmodf(night.blink,.55f)>.24f);
+    if(active && autoModel && (active->driving||active->variant||night.lid>0||night.door>0||night.blink>0)){
+        car(id,active->wheel,active->steering,active->pitch,active->roll,night.lid,night.door,night.brake,night.blink>0&&fmodf(night.blink,.55f)>.24f,active->variant);
     }else if(autoModel){
         static GLuint bodies[3]={};
         if(!bodies[id]){
@@ -97,7 +97,9 @@ void place(Pose q,bool autoModel,int id,float phase=0,float amount=0,const Game*
     }
     glPopMatrix();
 }
+#include "interior.hpp"
 void draw(Game &g,bool high,int fps,float t){
+    if(interior.inside()){interior.draw(t,high);return;}
     auto p=g.p;
     Goal a=goal(g.stage);
     if(g.roam)a.hero=g.stage;
@@ -221,6 +223,19 @@ void draw(Game &g,bool high,int fps,float t){
     if(g.mode==1&&look.hidden)return;
     if(g.mode!=13&&g.mode!=14)hud(g.mode,g.stage,p.x,p.z,p.yaw,a.x,a.z,g.driving,g.near(),high,fps,g.speed,t,g.roam,g.selection);
     night.overlay(g,t);
+    if(g.mode==1&&!practice.yard&&!look.hidden){
+        using namespace fallen_hud;
+        static Font hints;
+        int door=interior.entrance(g);
+        if(door>=0){
+            rect(442,489,395,42,ink,.93f);
+            hints.text(469,517,17,door?"I    Enter radio workshop":"I    Enter the dock flat",orange,0);
+        }
+        if(g.roam&&!episode.active()&&g.driving){
+            rect(493,34,398,41,ink,.86f);
+            hints.text(513,61,16,g.variant==0?"MISTRAL    /    K   Change car at rest":g.variant==1?"FJORD    /    K   Change car at rest":"VIOLET    /    K   Change car at rest",ivory,0);
+        }
+    }
 }
 int main(int argc,char**argv){
     bool bench=false,high=false;
@@ -283,6 +298,20 @@ int main(int argc,char**argv){
         SDL_Event e;
         while(SDL_PollEvent(&e)){
             if(e.type==SDL_QUIT)run=false;
+            if(interior.inside()){
+                if(e.type==SDL_MOUSEMOTION){
+                    interior.yaw+=e.motion.xrel*.003f;
+                    interior.pitch=std::clamp(interior.pitch-e.motion.yrel*.0025f,-1.28f,1.28f);
+                }
+                if(e.type==SDL_KEYDOWN&&!e.key.repeat){
+                    auto key=e.key.keysym.sym;
+                    if(key==SDLK_i||key==SDLK_ESCAPE)interior.kind=-1;
+                    if(key==SDLK_x)interior.listen();
+                    if(key==SDLK_F6)night.toggle();
+                    if(key==SDLK_F3)look.hidden=!look.hidden;
+                }
+                continue;
+            }
             if(e.type==SDL_MOUSEBUTTONDOWN&&g.mode==1&&practice.armed&&e.button.button==SDL_BUTTON_LEFT)practice.pressed=true;
             if(e.type==SDL_MOUSEMOTION&&g.mode==1&&practice.armed){
                 float scale=practice.zoom?.0011f:.0025f;
@@ -323,7 +352,7 @@ int main(int argc,char**argv){
                 if(key==SDLK_q&&!practice.yard&&!g.driving&&!body.fallen){
                     practice.armed=!practice.armed;practice.pitch=0;practice.pressed=false;continue;
                 }
-                if(key>=SDLK_4&&key<=SDLK_6&&!g.driving&&!body.fallen){
+                if(key>=SDLK_4&&key<=SDLK_8&&!g.driving&&!body.fallen){
                     practice.armed=true;practice.r.select(key-SDLK_4+1);continue;
                 }
                 if(practice.armed&&key==SDLK_r){practice.r.reload();continue;}
@@ -354,6 +383,11 @@ int main(int argc,char**argv){
             if(g.mode==1){
                 if(key==SDLK_x&&!body.fallen)night.interact(g);
                 if(key==SDLK_j)night.use(g);
+                if(key==SDLK_g&&!g.driving&&!body.fallen)body.dive(g);
+                if(key==SDLK_i&&interior.entrance(g)>=0){g.stop();interior.enter(interior.entrance(g));continue;}
+                if(key==SDLK_k&&g.roam&&g.driving&&!episode.active()&&hypotf(g.speed,g.lateral)<.6f){
+                    g.stop();g.variant=(g.variant+1)%3;night.blink=1.2f;
+                }
                 if(key==SDLK_t&&!body.fallen)episode.trial(g);
                 if(key==SDLK_z&&!g.driving)body.trigger(g);
                 if(key==SDLK_SPACE&&!body.fallen&&!g.driving)g.jump();
@@ -362,7 +396,7 @@ int main(int argc,char**argv){
                 if(key==SDLK_F3)look.hidden=!look.hidden;
                 if(key==SDLK_HOME)look.lift=0;
             }
-            if(g.mode==2&&key==SDLK_h){night.reset();practice.close();g=Game{};look=View{};episode=Episode{};body=BodyFX{};continue;}
+            if(g.mode==2&&key==SDLK_h){interior=Interior{};night.reset();practice.close();g=Game{};look=View{};episode=Episode{};body=BodyFX{};continue;}
             switch(key){
                 case SDLK_f: if(!g.mode){g.roam=true;g.travel();}break;
                 case SDLK_m: if(!episode.active()&&!body.fallen&&g.roam&&(g.mode==1||g.mode==6))g.mode=g.mode==1?6:1;break;
@@ -378,7 +412,7 @@ int main(int argc,char**argv){
                         if(was!=g.driving){night.entry=1;night.opened=false;night.blink=1.15f;}
                     }
                     break;
-                case SDLK_r: night.reset();practice.close();body=BodyFX{};episode=Episode{};g=Game{};g.mode=1;break;
+                case SDLK_r: interior=Interior{};night.reset();practice.close();body=BodyFX{};episode=Episode{};g=Game{};g.mode=1;break;
                 case SDLK_1: case SDLK_2: case SDLK_3:{
                     int id=e.key.keysym.sym-SDLK_1;
                     if(g.roam&&!episode.active()&&!body.fallen&&g.mode==1)g.stage=id;
@@ -390,7 +424,8 @@ int main(int argc,char**argv){
         }
         auto k=bridge.active?bridge.keys.data():SDL_GetKeyboardState(nullptr);
         float elapsed=dt;
-        if(!bench){
+        if(interior.inside())interior.update(k,dt);
+        else if(!bench){
             look.back=g.mode==1&&k[SDL_SCANCODE_C];
             if(g.mode==8)look.orbit+=(k[SDL_SCANCODE_RIGHT]-k[SDL_SCANCODE_LEFT])*dt*1.7f;
             g.handbrake=g.driving&&k[SDL_SCANCODE_SPACE];
@@ -447,8 +482,9 @@ int main(int argc,char**argv){
             practice.r.select(frames-212);
             if(frames==214){practice.r.start();practice.r.fire(0,1.59,3,0,0,-1);}
         }
+        if(bridge.active&&bridge.count>1&&!bridge.video.is_open()){--bridge.count;++bridge.frame;continue;}
         draw(g,high,fps,t);
-        if(bridge.active)bridge.finish(width,height,g,night.lid);
+        if(bridge.active)bridge.finish(width,height,g,night.lid,interior.kind,interior.clues);
         if(bench){
             glFinish();
             if(frames==0||frames==45||frames>=191){

@@ -38,7 +38,7 @@ struct Bridge {
         if((b&1)&&!(buttons&1)){SDL_Event e{};e.type=SDL_MOUSEBUTTONDOWN;e.button.button=SDL_BUTTON_LEFT;SDL_PushEvent(&e);}
         buttons=b;return true;
     }
-    void finish(int w,int h,Game &g,float lid){
+    void finish(int w,int h,Game &g,float lid,int room,int clues){
         ++frame;--count;
         if(count&&!video.is_open())return;
         std::vector<unsigned char> data(3*w*h);
@@ -50,8 +50,8 @@ struct Bridge {
         auto surf=SDL_CreateRGBSurfaceWithFormat(0,w,h,24,SDL_PIXELFORMAT_RGB24);
         for(int i=0;i<h;i++)memcpy((char*)surf->pixels+i*surf->pitch,data.data()+3*w*(h-i-1),3*w);
         SDL_SaveBMP(surf,".build/browser.bmp");SDL_FreeSurface(surf);
-        printf("STATE {\"mode\":%d,\"z\":%f,\"x\":%f,\"stage\":%d,\"fallen\":%s,\"trunk\":%f,\"aim\":%f,\"shots\":%d,\"score\":%d,\"frame\":%d,\"driving\":%d}\n",
-            g.mode,g.p.z,g.p.x,g.stage,body.fallen?"true":"false",lid,practice.aim,practice.r.shots,practice.r.score,frame,g.driving);
+        printf("STATE {\"mode\":%d,\"z\":%f,\"x\":%f,\"stage\":%d,\"fallen\":%s,\"trunk\":%f,\"aim\":%f,\"shots\":%d,\"score\":%d,\"frame\":%d,\"driving\":%d,\"vehicle\":%d,\"weapon\":%d,\"room\":%d,\"clues\":%d}\n",
+            g.mode,g.p.z,g.p.x,g.stage,body.fallen?"true":"false",lid,practice.aim,practice.r.shots,practice.r.score,frame,g.driving,g.variant,practice.r.weapon,room,clues);
         fflush(stdout);
     }
 };

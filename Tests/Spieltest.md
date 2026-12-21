@@ -49,3 +49,19 @@ Der Build führt die Bewegungstests automatisch aus. Für einen einzelnen Nachte
 | | | | | |
 
 Verhindert ein Fehler den Abschluss, zuerst [[Fehler melden]] und nach einer Korrektur denselben Ablauf wiederholen.
+
+## Gameplay-Review 0.6
+
+Der Test verwendet Chromium mit Playwright. Tastatur und Maus laufen durch die Browserseite. Über die Standardeingabe steuert sie die lokale SDL-Anwendung, die ihr nach jedem Eingabeblock das aktuelle Bild zurückgibt. Kein Netzwerkdienst und kein Web-Port des Spiels. Der Test erwartet Node.js, Playwright mit installiertem Chromium, Python 3, FFmpeg und eine grafische Sitzung.
+
+```bash
+mkdir -p .build
+SDL_AUDIODRIVER=dummy FALLEN_CAPTURE=1 FALLEN_PLUS=1 node Tests/browser.cjs
+python3 Tests/video.py
+```
+
+Der Ablauf prüft unter anderem die geöffnete Heckklappe, beide Kassetten-Szenen, Einsteigen, Sprint, Sturz, Aufstehen, Zieloptik und Schussabgabe. Die Rohbilder benötigen rund 2,5 GB in `.build`. Für das Video werden die Dialoge und synthetischen Schüsse nach den Ereignissen im Spiel zugemischt. Die Ausgabe mit 24 Bildern pro Sekunde ist kein Leistungstest.
+
+## Aufnahme 0.7
+
+Aus dem Projektstamm nacheinander `python3 Tests/tour.py` und `python3 Tests/video.py --tour` ausführen. Die Tour steuert den nativen Prozess direkt. Die zweiteilige Prüfung nutzt dieselbe lokale Eingabeschnittstelle wie Playwright. Die Aufnahme überprüft die beiden Raumkennungen und die gesammelten Hinweise zusätzlich zum Fahrzeug- und Waffenwechsel. Den Browser-Test separat mit `Tests/browser.sh` durchführen. Alle drei Läufe verwenden dieselben temporären Pfade und müssen nacheinander laufen.
