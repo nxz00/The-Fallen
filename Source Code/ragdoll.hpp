@@ -80,14 +80,39 @@ struct BodyFX {
         }
     }
     float balance=0;
+    // Relative inverse masses. A wrist yields more than a hip during a collision.
+    static float mobility(int i){
+        constexpr float weights[]={.45f,.85f,1.35f,.55f,1.25f,1.8f};
+        return i==12?.8f:weights[i%6];
+    }
+    void separate(int i,int j,Vec error){
+        float share=mobility(i)/(mobility(i)+mobility(j));
+        pos[i]=pos[i]-error*share;
+        pos[j]=pos[j]+error*(1-share);
+    }
+    void selfContact(){
+        // Only distal limbs can hit the rest of the skeleton. Hips deliberately overlap.
+        for(int i:{1,2,4,5,7,8,10,11}){
+            for(int j=0;j<13;j++){
+                if(j<=i&&j!=12&&j%3!=0)continue;
+                Vec d=pos[i]-pos[j];
+                float r=radius(i)+radius(j),d2=d.x*d.x+d.y*d.y+d.z*d.z;
+                if(d2>=r*r)continue;
+                if(d2<1e-10f){
+                    d=old[i]-old[j];
+                    if(d.length()<.00001f)d={i<6?-1.f:1.f,0,0};
+                    separate(i,j,d.unit()*-r);
+                }else separate(i,j,d*(1-r/sqrtf(d2)));
+            }
+        }
+    }
     void constrain(){
+        selfContact();
         auto link=[&](int i,int j,float min,float max=0){
             Vec d=pos[i]-pos[j];
             float len=d.length();
             if(len<.000001f)return;
-            Vec correction=d*(.5f*(1-std::clamp(len,min,max?max:min)/len));
-            pos[i]=pos[i]-correction;
-            pos[j]=pos[j]+correction;
+            separate(i,j,d*(1-std::clamp(len,min,max?max:min)/len));
         };
         link(0,6,.188f);link(3,9,.40f);
         link(1,7,.16f,.74f);
@@ -121,22 +146,24 @@ struct BodyFX {
             for(int i=0;i<13;i++){
                 float floor=.04f+radius(i);
                 Vec &p=pos[i];
-                if(p.y<floor){
+                if(p.y<=floor){
                     p.y=floor;
                     if(pass==7){
-                        // Limit friction by the normal impulse so fast falls slide.
+                        // Preserve the incoming normal speed before applying tangential drag.
+                        float drop=std::max(0.f,old[i].y-floor);
+                        float rebound=drop>1.6f*h?.18f*drop:0.f;
                         float slip=hypotf(p.x-old[i].x,p.z-old[i].z);
-                        float friction=.68f*std::max(9.81f*h*h,old[i].y-floor);
+                        float friction=.68f*std::max(9.81f*h*h,drop+rebound);
                         if(slip>0)old[i]=old[i]+(p-old[i])*std::min(1.f,friction/slip);
-                    }
-                    if(pass==7){
-                        float drop=old[i].y-floor;
-                        old[i].y=floor-(drop>1.6f*h?.18f*drop:0.f);
+                        old[i].y=floor-rebound;
                     }
                 }
                 carContact(g,p,i);
                 if(pass==7&&g.obstacle(p.x,p.z)){
-                    p.x=old[i].x;p.z=old[i].z;
+                    // Preserve tangential motion at walls, including concave corners.
+                    if(!g.obstacle(old[i].x,p.z))p.x=old[i].x;
+                    else if(!g.obstacle(p.x,old[i].z))p.z=old[i].z;
+                    else {p.x=old[i].x;p.z=old[i].z;}
                 }
             }
         }

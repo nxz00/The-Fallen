@@ -113,3 +113,9 @@ Englische Spieloberfläche und 22 vorproduzierte Dialogabschnitte. Animierter Ko
 - Drei Fahrzeugvarianten, fünf Waffen, ein Hechtsprung und neue Aufprallreaktionen. [[Tasten]] enthält die Bedienung.
 - Die native Aufnahme umfasst 884 gerenderte Bilder bei 24 Bildern pro Sekunde. Der separate Playwright-Test hat 916 Simulationsschritte durchlaufen. Die Grafik ist weiterhin stilisiert. Das Leistungsziel auf Intel Iris wurde nicht gemessen.
 - [[Entwicklungsablauf]] erklärt das Browserlabor, die Projektwerkzeuge und den Vergleich mit anderen Open-Source-Spielen. Das Promptarchiv ist um [[010 - Räume und Plugins]] und die vorherigen Ergänzungen gewachsen.
+
+## 0.8 · Licht und Bewegung
+
+- Neue Blender-Materialien, Schreibtischleuchte, Kontaktschatten und detailliertere Einrichtung. Größere Untertitel und weniger Hinweise bei Sprachausgabe.
+- Gewichtsabhängige Gelenke, Körperkontakte, Wandgleiten und Bodenreibung. Tests für Kopfkontakt und Rückprall.
+- Öffentliche Builds enthalten keine privaten Materialkarten. GitHub Actions prüft den Code ohne diese Daten. Der lokale Aufnahmebefehl ist `python3 Tests/tour.py && python3 Tests/video.py --tour`.

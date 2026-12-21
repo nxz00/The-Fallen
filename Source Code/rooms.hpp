@@ -25,6 +25,44 @@ inline void build(bool shop){
         p.flat(shade(color,.61f),x+w/2,x-w/2,y-h/2,z-d/2,z+d/2);
     };
     glBegin(GL_TRIANGLES);
+    // Compile surfaces in batches. The display list replays texture state too.
+    int active=0;
+    auto surface=[&](int n){
+        if(n==active)return;
+        glEnd();roomMaterial(n);glBegin(GL_TRIANGLES);active=n;
+    };
+    // Small turned objects share a tapered ring primitive. Highlight the rim
+    // even on the fixed-function path used by the low preset.
+    auto ring=[&](Color color,V center,float r,float top,float h,bool front=false){
+        auto at=[&](float a,float radius,float t){
+            float u=cosf(a)*radius,v=sinf(a)*radius;
+            return center+(front?V{u,v,t}:V{u,t,v});
+        };
+        for(int i=0;i<24;i++){
+            float a=i*.26179939f,b=(i+1)*.26179939f;
+            float k=.79f+.23f*cosf(a-2.2f)+.29f*powf(std::max(0.f,cosf(a-3.95f)),18.f);
+            p.quad(shade(color,k),at(a,r,0),at(a,top,h),at(b,top,h),at(b,r,0));
+            if(top>0)p.tri(shade(color,1.09f),at(a,top,h),at(0,0,h),at(b,top,h));
+        }
+    };
+    // Soft-edged contact patches sit just above the receiving plane. A
+    // constant inner plateau prevents the centre of wide furniture glowing.
+    auto shadow=[&](float x,float y,float z,float w,float d,unsigned char opacity){
+        surface(0);
+        auto corner=[&](int i,float scale,unsigned char alpha){
+            glColor4ub(16,12,16,alpha);
+            float a=.19634954f*i;
+            auto rounded=[](float v){return copysignf(sqrtf(fabsf(v)),v);};
+            p.v({x+w*scale*rounded(cosf(a)),y,z+d*scale*rounded(sinf(a))});
+        };
+        for(int i=0;i<32;i++){
+            glColor4ub(16,12,16,opacity);p.v({x,y,z});
+            corner(i,.72f,opacity);corner(i+1,.72f,opacity);
+            corner(i,.72f,opacity);corner(i,1,0);corner(i+1,1,0);
+            corner(i+1,1,0);corner(i+1,.72f,opacity);corner(i,.72f,opacity);
+        }
+    };
+    surface(shop?2:1);
     // Warm pendant pools are baked into the boards and ceramic floor tiles.
     p.flat(0x352a31,-5,5,-.009,-6,6);
     auto floorPoint=[&](float x,float z,Color c){
@@ -46,14 +84,18 @@ inline void build(bool shop){
             floorPoint(r,z+d,color);floorPoint(r,z,color);floorPoint(l,z,color);
         }
     }
+    surface(2);
     p.flat(0x49414a,5,-5,3.4,-6,6);
     for(int wall=0;wall<4;wall++){
         p.side=wall;
         float half=wall%2?6:5,back=wall%2?-5:-6;
+        surface(2);
         p.glassPane(-half,half,0,3.4,back,shade(plaster,.7),plaster);
+        surface(shop?3:1);
         box(trim,0,.49,back+.023,2*half,.98,.04);
         for(float x=-half;x<half;x+=.5f)box(shade(trim,.74),x,.45,back+.053,.027,.88,.025);
         for(float y:{.09f,.96f,3.29f})box(iron,0,y,back+.06,2*half,.09,.11);
+        surface(0);
         if(wall%2){
             // Steel casements framing the opposite quay and lit warehouses.
             for(float center:{-2.6f,2.6f}){
@@ -78,14 +120,32 @@ inline void build(bool shop){
         }
     }
     p.side=0;
+    // A brass picture light and a rebated frame around the harbour print.
+    surface(1);
+    for(int s:{-1,1}){
+        box(0x4d3025,s*1.52,2.165,-5.922,.085,2.106,.108);
+        box(0x4d3025,0,2.165+s*1.025,-5.922,3.088,.08,.108);
+    }
+    surface(0);
+    for(int s:{-1,1}){
+        box(brass,s*1.482,2.165,-5.861,.012,1.98,.016);
+        box(brass,0,2.165+s*.986,-5.861,2.975,.013,.016);
+        box(iron,s*.54,3.214,-5.81,.023,.025,.298);
+    }
+    box(brass,0,3.217,-5.65,1.71,.077,.124);
+    box(cream,0,3.173,-5.65,1.63,.016,.099);
     for(float z:{-4.9f,-2.5f,0.f,2.5f,4.9f})box(trim,0,3.29,z,10,.21,.17);
     for(float x:{-3.35f,.2f,3.55f}){
         float z=x==.2f?-3.15f:.65f;
         box(iron,x,3.03,z,.029,.74,.029);
-        for(int i=0;i<5;i++)box(i==4?brass:iron,x,2.75-i*.055,z,.24+i*.13,.06,.24+i*.13);
-        box(0xffedac,x,2.49,z,.64,.053,.64);
+        ring(iron,{x,2.75f,z},.125,.067,.135);
+        ring(shop?0x224141:0x5b3931,{x,2.53f,z},.393,.124,.235);
+        ring(brass,{x,2.515f,z},.399,.395,.018);
+        ring(0xffedac,{x,2.497f,z},.35,.351,.017);
+        ring(0xfff1ba,{x,2.497f,z},.35,.35,-.001);
     }
     // Patterned wool runner / yellow safety border.
+    surface(2);
     for(int i=0;i<5;i++){
         float w=shop?1.87f:2.86f;
         p.flat(i%2?brass:shop?0x384950:0x862f39,-w+i*.066,w-i*.066,.01+i*.002,-2.34+i*.066,3.22-i*.066);
@@ -97,11 +157,22 @@ inline void build(bool shop){
             p.quad(r==.46f||r==.22f?0xe9a456:0x334557,{x-r,y,z},{x,y,z+r},{x+r,y,z},{x,y,z-r});
         }
     }
+    shadow(-4.22,.026,.1,.79,2.17,158);
+    shadow(4.29,.027,.35,.77,2.57,160);
+    for(float x:{-3.26f,3.26f}){
+        shadow(x,.005,-5.57,1.48,.526,178);
+        shadow(x<0?-3.5:3.66,.005,4.99,1.295,.991,170);
+    }
     auto table=[&](float x,float z,float w,float d,float h){
+        shadow(x,.029,z,w*.64,d*.67,115);
+        surface(1);
         box(wood,x,h-.049,z,w,.098,d);
+        box(shade(wood,.79f),x,h-.114,z,w-.063,.039,d-.054);
+        surface(3);
         for(int a:{-1,1})for(int b:{-1,1})box(iron,x+a*(w*.5-.083),h*.5,z+b*(d*.5-.083),.095,h,.095);
     };
     table(0,-4.1,2.44,.9,.8);
+    surface(0);
     // Valve receiver with louvred speaker, illuminated tuning scale and knobs.
     box(0x482828,0,1,-4,.89,.41,.35);
     box(brass,0,1,-3.817,.83,.35,.027);
@@ -109,10 +180,51 @@ inline void build(bool shop){
     for(int i=0;i<9;i++)box(0xb78b64,-.35+i*.035,1,-3.78,.016,.263,.02);
     box(0xffda73,.17,1.056,-3.781,.39,.098,.021);
     for(int i=0;i<17;i++)box(i==5?0xc22820:iron,i*.021,1.07,-3.767,.008,i%4?.028:.059,.009);
-    for(float x:{.036f,.297f})box(brass,x,.912,-3.76,.083,.086,.068);
-    for(int i=0;i<3;i++)box(i%2?cream:trim,-.79,.817+i*.034,-4,.43,.032,.33);
-    box(cream,.83,.907,-3.95,.16,.216,.16);
-    box(0x523b30,.83,1.017,-3.95,.134,.007,.134);
+    // Chamfered walnut bezel, recessed grille, calibrated glass scale.
+    surface(1);
+    for(int s:{-1,1}){
+        box(0x824934,.427*s,1,-3.819,.04,.405,.055);
+        box(0xa56642,0,1+.188*s,-3.819,.847,.033,.055);
+    }
+    surface(0);
+    for(int n=0;n<12;n++)
+        box(0x735140,-.211,.88+n*.022,-3.784,.31,.004,.005);
+    for(int n=0;n<3;n++)box(n==1?0xbe4834:cream,.107+n*.04,.906,-3.774,.032,.026,.067);
+    for(float x:{.036f,.297f}){
+        ring(0x382828,{x,.912,-3.793},.059,.059,.02,true);
+        ring(brass,{x,.912,-3.772},.052,.048,.048,true);
+        ring(0x4a3834,{x,.912,-3.723},.039,.038,.007,true);
+        box(cream,x,.936,-3.714,.004,.021,.005);
+    }
+    for(int i=0;i<3;i++){
+        float x=-.82+i*.024,y=.817+i*.034;
+        box(i%2?0x5d3525:trim,x,y,-4,.43,.032,.33);
+        box(0xedd4a1,x+.009,y,-3.988,.409,.022,.313);
+        for(int n=0;n<3;n++)box(0x876646,x-.12+n*.036,y+.0175,-3.995,.009,.001,.21);
+    }
+    // Porcelain cup, coffee and handle on the near corner of the worktop.
+    ring(cream,{.63,.8,-3.842},.105,.12,.015);
+    ring(0xc69b71,{.63,.816,-3.842},.057,.077,.155);
+    ring(cream,{.63,.971,-3.842},.078,.078,.007);
+    ring(0x482619,{.63,.979,-3.842},.069,.069,.001);
+    for(float y:{.85f,.95f})box(cream,.716,y,-3.842,.06,.015,.022);
+    box(cream,.745,.9,-3.842,.016,.105,.022);
+    // Enamel reading lamp and the pull chain.
+    ring(iron,{.926,.8,-4.22},.166,.149,.032);
+    ring(brass,{.926,.832,-4.22},.081,.027,.059);
+    ring(brass,{.926,.891,-4.22},.015,.015,.705);
+    box(brass,.875,1.59,-4.22,.19,.021,.021);
+    ring(0xffe6aa,{.82,1.361,-4.22},.193,.192,.013);
+    ring(brass,{.82,1.374,-4.22},.201,.2,.012);
+    ring(shop?0x266759:0xba6540,{.82,1.386,-4.22},.2,.056,.186);
+    ring(brass,{.82,1.572,-4.22},.044,.027,.042);
+    ring(brass,{.975,1.174,-4.22},.003,.003,.195);
+    ring(brass,{.975,1.153,-4.22},.012,.012,.021);
+    shadow(0,.801,-4,.53,.27,165);
+    shadow(-.812,.802,-4,.299,.239,120);
+    shadow(.63,.803,-3.842,.145,.145,133);
+    shadow(.926,.804,-4.22,.205,.211,161);
+    surface(shop?3:1);
     // Built-in shelf, cloth bindings and labelled component drawers.
     for(int s:{-1,1}){
         float x=3.26f*s;
@@ -125,9 +237,13 @@ inline void build(bool shop){
                 float a=x-1.117f+i*.149f;
                 if(shop||j<2){
                     if(i%4)continue;
-                    box(trim,a+.224,y+.209,-5.601,.551,.35,.621);
+                    box(shade(trim,.84f+.04f*((i+j)%6)),a+.224,y+.209,-5.601,.551,.35,.621);
+                    box(0x604c3e,a+.224,y+.237,-5.286,.239,.107,.026);
+                    for(int t=0;t<3;t++)
+                        box(0x675243,a+.202,y+.253-t*.015,-5.267,.067+((j+i+t)%4)*.021,.005,.005);
                     box(cream,a+.224,y+.237,-5.279,.2,.08,.021);
-                    box(iron,a+.224,y+.141,-5.248,.122,.043,.07);
+                    box(iron,a+.224,y+.141,-5.241,.161,.021,.022);
+                    for(int u:{-1,1})box(iron,a+.224+u*.068,y+.141,-5.268,.021,.023,.055);
                 }else{
                     Color palette[]={0x94433a,0x346263,0xd19352,0x465070,0x79614b};
                     float h=.212f+p.randn(14)*.01f;
@@ -141,6 +257,7 @@ inline void build(bool shop){
     table(-2.22,.1,1.05,2.18,shop?.83:.44);
     if(shop){
         table(-4.22,.1,1.26,3.8,.89);
+        surface(0);
         for(int i=-1;i<=1;i++){
             float z=.1f+i*1.18f;
             box(0x647778,-4.26,1.23,z,.78,.68,.982);
@@ -150,6 +267,7 @@ inline void build(bool shop){
             for(int n=0;n<3;n++)box(brass,-3.783,1.08+n*.16,z+.273,.103,.08,.08);
         }
     }else{
+        surface(2);
         box(0x173b40,-4.23,.274,.1,1.24,.473,3.8);
         box(0x265459,-4.692,.715,.1,.326,.818,3.78);
         for(int i=-1;i<=1;i++){
@@ -162,7 +280,11 @@ inline void build(bool shop){
     table(4.29,.35,1.17,4.7,.91);
     for(int i=0;i<6;i++){
         float z=-1.582+i*.765;
+        surface(shop?3:1);
         box(trim,4.32,.428,z,1.06,.82,.742);
+        box(shade(trim,.76),3.774,.424,z,.044,.712,.694);
+        box(trim,3.751,.424,z,.015,.645,.622);
+        surface(0);
         box(brass,3.764,.7,z,.061,.047,.35);
         if(i<3){
             box(shop?iron:cream,4.327,1.022,z,.664,.22,.68);
@@ -177,6 +299,7 @@ inline void build(bool shop){
     }
     for(int s:{-1,1}){
         float x=s<0?-3.5:3.66;
+        surface(1);
         box(trim,x,.374,4.99,2.13,.748,1.564);
         if(shop){
             for(int j=0;j<3;j++)for(int k:{-1,1}){
@@ -184,11 +307,13 @@ inline void build(bool shop){
                 box(cream,x+k*.497,.971+j*.419,4.261,.318,.142,.023);
             }
         }else{
+            surface(2);
             box(cream,x,.81,4.99,2.126,.223,1.56);
             box(0x3e6677,x-.27,.958,4.99,1.615,.147,1.58);
             for(int k:{-1,1})box(0xffcd94,x+.741,1.016,4.99+k*.38,.484,.194,.69);
         }
     }
+    surface(0);
     glEnd();
 }
 inline void draw(int kind){

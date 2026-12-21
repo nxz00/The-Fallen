@@ -53,6 +53,17 @@ struct Font {
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
     }
+    // Captions use the actual FreeType advances so that fallback fonts stay centred.
+    float width(float size,const std::string& str){
+        if(!texture)init();
+        float result=0;
+        for(size_t i=0;i<str.size();i++){
+            int ch=(unsigned char)str[i];
+            if((ch==194||ch==195)&&i+1<str.size())ch=(ch-192)*64+(str[++i]&63);
+            result+=glyph[ch].advance*size/72.f;
+        }
+        return result;
+    }
     void text(float x,float y,float size,const std::string& str,unsigned c=ivory,float tracking=0){
         if(!texture)init();
         const float k=size/72;
@@ -73,7 +84,7 @@ struct Font {
     }
 };
 inline void map(float x,float z,float yaw,float tx,float tz,float t){
-    rect(36,494,190,190,ink,.91f);
+    rect(36,494,190,190,ink,.74f);
     rect(39,497,184,6,0x337481);
     for(int i=-96;i<=96;i+=32){
         rect(127+i*.89f,499,8,180,0x526279);
@@ -213,7 +224,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
             rect(36,455,190,36,ink,.9f);txt(49,479,15,"GOAL   "+std::to_string(meters)+" m",orange);
         }else if(roam){
             auto h=germany::hubs[selection];
-            rect(36,34,441,119,ink,.88f);
+            rect(36,34,441,119,ink,.76f);
             txt(55,64,15,"FREE ROAM   /   "+std::string(stage==0?"MARA":stage==1?"NIKO":"FRANKLIN"),orange);
             txt(55,100,24,std::string(h.name)+"   "+std::to_string(int(hypotf(x-h.i*256,z-h.j*256)))+" m");
             txt(55,132,15,"M   Map     1 / 2 / 3   Character     T   Time trial",muted);
@@ -230,7 +241,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         const char* beats[]={"Last job of the night.","That rattle... Dock shift tags!","Who's driving my crew's car?","My brother's on the list? He's missing.","My cartel pays the missing.","They're paying the dead. Again.","The numbers match."};
         int s=std::clamp(stage,0,6);
         unsigned accent=s<2?orange:s<4?0x80ccff:ivory;
-        rect(36,34,430,119,ink,.87f);rect(36,34,5,119,accent);
+        rect(36,34,430,119,ink,.78f);rect(36,34,5,119,accent);
         txt(56,63,14,s<2?"01   /   MARA":s<4?"02   /   NIKO":"03   /   FRANKLIN",accent,1);
         txt(56,98,24,goals[s],ivory,-.6f);
         txt(56,130,15,beats[s],muted);
@@ -255,7 +266,7 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
             txt(1070,663,40,std::to_string(int(std::abs(speed)*3.6f)));
             txt(1172,661,16,"KM/H",orange);
         }else{
-            if(!practice.armed){rect(870,645,374,39,ink,.85f);
+            if(!practice.armed && !body.fallen && !nearCar && t<8.f){rect(870,645,374,39,ink,.85f);
             txt(887,671,14,"WASD   Move     SHIFT   Sprint     ESC   Pause");}
         }
     }else if(mode==2){

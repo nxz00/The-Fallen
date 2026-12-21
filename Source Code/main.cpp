@@ -278,6 +278,7 @@ int main(int argc,char**argv){
         high?1280:864,high?720:486,SDL_WINDOW_OPENGL|((bench||bridge.active)?SDL_WINDOW_HIDDEN:0));
     if(!w||!SDL_GL_CreateContext(w)){puts(SDL_GetError());return 1;}
     printf("GPU %s\n",glGetString(GL_RENDERER));
+    if(!loadRoomMaps()){fputs("The Fallen 0.8 requires the private game data pack.\n",stderr);return 9;}
     SDL_GL_SetSwapInterval(bench||bridge.active?0:1);
     if(!bench)night.load();
     glNormal3f(0,0,0);

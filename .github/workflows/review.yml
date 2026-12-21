@@ -38,17 +38,10 @@ jobs:
           blender -b --factory-startup --threads 2 --python-exit-code 1 -P .build/cloud/Modelle/beweis.py -P Modelle/cloud_render.py
       - name: Compile and run tests
         run: bash build.sh
-      - name: Record deterministic footage
-        run: |
-          xvfb-run -a python3 Tests/tour.py
-          mkdir -p Videos
-          python3 Tests/video.py --tour
-          ffprobe -v error -show_streams Videos/Gameplay-07.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: the-fallen-review
           path: |
-            Videos/Gameplay-07.mp4
             .build/cloud/Modelle/Standorte.blend
             .build/evidence.png
           if-no-files-found: error

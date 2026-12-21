@@ -1,12 +1,15 @@
 # The Fallen
 
-**Version 0.7 · Zero Cargo und Side B** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
+**Version 0.8 · Zero Cargo und Side B** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
 
 ![Nebelwerder](Bilder/Start05.jpg)
 
 Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara Voss, Niko Orlow und Franklin Salgado heraus, wer in Hamburg noch an der Nachtschicht verdient.
 
-## Version 0.7
+## Version 0.8
+
+Neue Oberflächen für Eiche, Beton und Stahl, weiche Kontaktschatten, größere Untertitel und überarbeitete Sturzphysik. Der öffentliche Quellcode lässt sich kompilieren und mit `./start.sh --test` prüfen. Für das Spiel und die Aufnahme benötigt man zusätzlich das private Materialpaket in `Private/`. Das Paket und die ausführbare Datei werden ab 0.8 nicht veröffentlicht. Frühere MIT-Versionen bleiben in der Historie verfügbar. Die Trennung verhindert keinen Umbau mit eigenen Daten.
+
 
 [Gameplay 0.7](Videos/Gameplay-07.mp4) · [Gameplay 0.6](Videos/Gameplay-06.mp4) · [Werkzeuge und Projektvergleich](Anleitung/Entwicklungsablauf.md)
 
@@ -24,7 +27,7 @@ Danke an **Revane Studio** für [VALKEN auf Steam](https://store.steampowered.co
 
 ## Spielen
 
-Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Die mitgelieferte Linux-Datei wurde auf Arch Linux gebaut. Für andere Systeme empfiehlt sich ein lokaler Neubau.
+Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Dafür muss das private Paket installiert sein.
 
 - **P** öffnet den Schießstand. **4 / 5 / 6** wählen Komet K4, Donner S8 oder Elbe P9. Linksklick feuert, Rechtsklick zoomt, **R** lädt nach und **T** startet die Zeitrunde. Zu Fuß zieht **Q** die Waffe oder steckt sie weg.
 - **G** zeigt im Hauptmenü die Figuren. **F1** zeigt die Steuerung.
@@ -69,4 +72,4 @@ Der Build prüft Missionen, Fahrphysik und Weltgrenzen. Der Grafiktest speichert
 
 In Obsidian diesen Ordner als Vault öffnen und mit [Start](Start.md) beginnen. [Modellquellen und Import](Modelle/Modelle.md) · [Testwerte](Updates/Änderungen.md) · [Steuerung](Steuerung/Tasten.md).
 
-Eigener Code, Modelle und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Für die externe Hafenlaterne und die Poly-Haven-Assets gilt CC0, siehe Modellquellen. Das Promptarchiv ist öffentlich. Keine Zugangsdaten oder privaten Notizen einchecken.
+Im Repository veröffentlichter eigener Code, Modelle und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Für die externe Hafenlaterne und die Poly-Haven-Assets gilt CC0, siehe Modellquellen. Das Promptarchiv ist öffentlich. Keine Zugangsdaten oder privaten Notizen einchecken.

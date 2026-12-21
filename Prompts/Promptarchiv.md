@@ -20,3 +20,4 @@ Für weitere Wünsche im Ordner **Prompts** eine fortlaufend nummerierte Notiz a
 
 > [!warning] Öffentliches Projekt
 > Vor dem Veröffentlichen Zugangsdaten, private Kontaktdaten und persönliche Angaben Dritter entfernen.
+11. [[011 - Steam]] → [[Änderungen]]

@@ -34,6 +34,24 @@ BodyFX exercise(int hz){
     return result;
 }
 int main(){
+    {
+        BodyFX fx;
+        for(int i=0;i<13;i++)fx.pos[i]=fx.old[i]={float(i),1,0};
+        // A hand driven into the head separates without moving the heavy head as far.
+        fx.pos[5]=fx.pos[12];
+        BodyFX::Vec start=fx.pos[12];
+        fx.selfContact();
+        assert(fabsf((fx.pos[5]-fx.pos[12]).length()-fx.radius(5)-fx.radius(12))<.00001f);
+        assert((fx.pos[5]-start).length()>(fx.pos[12]-start).length());
+    }
+    {
+        Game g; g.mode=1;g.vehicle={32,32};g.height=.04f;
+        BodyFX fx;fx.trigger(g);
+        for(int i=0;i<13;i++)fx.old[i]=fx.pos[i]+BodyFX::Vec{0,8*BodyFX::h,0};
+        fx.tick(g,BodyFX::h);
+        // Friction must not erase the normal rebound of a vertical drop.
+        assert(fx.pos[2].y>fx.old[2].y&&fx.pos[8].y>fx.old[8].y);
+    }
     auto a=exercise(30),b=exercise(120);
     for(int i=0;i<13;i++)assert((a.pos[i]-b.pos[i]).length()<.001f);
     for(bool sprint:{false,true}){

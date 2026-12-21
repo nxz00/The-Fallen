@@ -17,7 +17,7 @@
 
 ## Last auslagern
 
-Der Workflow „The Fallen review“ ist für Ubuntu-Runner auf GitHub Actions ausgelegt. Er baut die Stadtmodelle in einer temporären Kopie, rendert das Beweisstück in Blender mit zwei CPU-Threads und zeichnet den Spieltest per Software-OpenGL auf. Läufe sind auf 22 Minuten begrenzt. Alte Läufe für denselben Branch werden abgebrochen. Die erzeugten Dateien sind sieben Tage als Artefakte vorgesehen. Zeiten von Cloud-Rechnern sind kein Iris-Benchmark.
+Der Workflow „The Fallen review“ ist für Ubuntu-Runner auf GitHub Actions ausgelegt. Er baut die Stadtmodelle in einer temporären Kopie, rendert das Beweisstück in Blender mit zwei CPU-Threads und prüft den öffentlichen Code. Seit 0.8 läuft die Gameplay-Aufnahme lokal mit dem privaten Paket. Läufe sind auf 22 Minuten begrenzt. Alte Läufe für denselben Branch werden abgebrochen. Die erzeugten Dateien sind sieben Tage als Artefakte vorgesehen. Zeiten von Cloud-Rechnern sind kein Iris-Benchmark.
 
 Unreal Engine ist kein Bestandteil dieses Builds. Ein Wechsel würde neue Materialien, Eingaben und eine neue Laufzeit für das Rust-/C++-Spiel verlangen.
 
