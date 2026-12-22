@@ -15,9 +15,10 @@ tags: [the-fallen]
 8. [[008 - Werkzeuge und Korrekturen]]
 9. [[009 - Stimmen und Iris]]
 10. [[010 - Räume und Plugins]]
+11. [[011 - Steam]] → [[Änderungen]]
+12. [[012 - Umzug auf den T15]] → [[Entwicklungsablauf]]
 
-Für weitere Wünsche im Ordner **Prompts** eine fortlaufend nummerierte Notiz anlegen, hier verlinken und bei der Umsetzung den Eintrag in [[Änderungen]] ergänzen. Der Ordner erfasst neue Chats nicht automatisch.
+Für weitere Wünsche im Ordner **Prompts** eine fortlaufend nummerierte Notiz anlegen, hier verlinken und bei der Umsetzung den Eintrag in [[Änderungen]] ergänzen. Projektprompts im Wortlaut im Vault ablegen, hier verlinken und nach Prüfung auf private Inhalte mit GitHub abgleichen. Neue Chats werden nicht automatisch erfasst.
 
 > [!warning] Öffentliches Projekt
 > Vor dem Veröffentlichen Zugangsdaten, private Kontaktdaten und persönliche Angaben Dritter entfernen.
-11. [[011 - Steam]] → [[Änderungen]]
