@@ -23,6 +23,9 @@ Episode episode;
 #include "practice.hpp"
 Practice practice;
 #include "hud.hpp"
+#include "shift.hpp"
+#include "shift_view.hpp"
+Shift shift;
 #include "bridge.hpp"
 void screen();
 #include "nightshift.hpp"
@@ -79,17 +82,18 @@ void place(Pose q,bool autoModel,int id,float phase=0,float amount=0,const Game*
         glCallList(bodies[id]);
     }else {
         if(active)glTranslatef(0,active->height,0);
-        // Cache 24 phases for the active walker, plus standing and crouched idle poses.
-        static GLuint poses[3][4][25]{};
+        // Cache 48 phases for the active walker, plus standing and crouched idle poses.
+        static GLuint poses[3][5][49]{};
 
         int bent=active&&active->crouching;
 
-        int frame=amount<.2f?24:(int(roundf(phase*24/6.2831853f))%24+24)%24;
-        GLuint &slot=poses[id][bent+(active?2:0)][frame];
+        bool sprint=active&&!bent&&hypotf(active->walkX,active->walkZ)>5;
+        int frame=amount<.2f?48:(int(roundf(phase*48/6.2831853f))%48+48)%48;
+        GLuint &slot=poses[id][sprint?4:bent+(active?2:0)][frame];
         if(!slot){
             slot=glGenLists(1);glNewList(slot,GL_COMPILE);
-            if(active)person(id,frame*6.2831853f/24,frame==24?0:1,bent,-1);
-            else person(id,frame*6.2831853f/24,frame==24?0:1,bent);
+            if(active)person(id,frame*6.2831853f/48,frame==48?0:sprint?1.32f:1.f,bent,-1);
+            else person(id,frame*6.2831853f/48,frame==48?0:sprint?1.32f:1.f,bent);
             glEndList();
         }
         glCallList(slot);
@@ -100,7 +104,8 @@ void place(Pose q,bool autoModel,int id,float phase=0,float amount=0,const Game*
 #include "interior.hpp"
 void draw(Game &g,bool high,int fps,float t){
     if(interior.inside()){interior.draw(t,high);return;}
-    auto p=g.p;
+    bool dock=g.mode==15;
+    auto p=dock?Pose{0,0}:g.p;
     Goal a=goal(g.stage);
     if(g.roam)a.hero=g.stage;
     if(episode.active())a=episode.target(g);
@@ -116,6 +121,7 @@ void draw(Game &g,bool high,int fps,float t){
         if(g.solid(p.x-r*sx,p.z+r*cz)){d=std::max(.45f,r-.22f);break;}
     }
     auto environment=[&](bool shadows=false){
+        if(dock){dockScene();return;}
         if(g.roam){germany::draw(p.x,p.z,high);return;}
         // Preserve the deterministic block sequence. Cull blocks entirely behind the camera.
         static GLuint base[2]={};
@@ -144,6 +150,7 @@ void draw(Game &g,bool high,int fps,float t){
         glCallList(first);
     };
     auto actors=[&](evening::Sun *lighting=nullptr){
+        if(dock){dockMotion(shift,t);return;}
         if(gallery){
             for(int j=0;j<3;j++)place({(j-1)*1.48f,10,-look.orbit},false,j);
             return;
@@ -161,16 +168,17 @@ void draw(Game &g,bool high,int fps,float t){
     glDisable(GL_TEXTURE_2D);
     bool skyReady=sun.prepare(high);
     if(!skyReady)sky(yaw);
-    sun.project(p.x,p.z,high,g.roam,[&](){
+    sun.project(p.x,p.z,high,dock?2:int(g.roam),[&](){
         environment(true);
-        quay::street(p.x,p.z,high,g.roam);
+        if(!dock)quay::street(p.x,p.z,high,g.roam);
     },actors);
 
     glEnable(GL_DEPTH_TEST);
     float fov=gallery?38:fpsView?(66-29*practice.aim):55+std::min(10.f,fabsf(g.speed)*.23f);
     glMatrixMode(GL_PROJECTION);glLoadIdentity();gluPerspective(fov,16./9,.085,320);
     glMatrixMode(GL_MODELVIEW);glLoadIdentity();
-    if(title)gluLookAt(-6,11,26,10,3,-12,0,1,0);
+    if(dock)gluLookAt(2.1*sin(t*.17),7.4,15.8,0,4.05,0,0,1,0);
+    else if(title)gluLookAt(-6,11,26,10,3,-12,0,1,0);
     else if(fpsView){
         float y=practice.eye(g);
         gluLookAt(p.x,y,p.z,p.x+sx,y+tanf(practice.pitch),p.z-cz,0,1,0);
@@ -196,8 +204,12 @@ void draw(Game &g,bool high,int fps,float t){
     glEnable(GL_FOG);glFogi(GL_FOG_MODE,GL_LINEAR);glFogfv(GL_FOG_COLOR,fog);
     glFogf(GL_FOG_START,high?26:14);glFogf(GL_FOG_END,high?200:136);
     sun.start(high,look.blue,look.lights,g.driving?p.x:g.vehicle.x,g.driving?p.z:g.vehicle.z,g.vehicle.yaw);
+    if(sun.shader){
+        glUniform1f(glGetUniformLocation(sun.shader,"tide"),t);
+        glUniform1f(glGetUniformLocation(sun.shader,"searchX"),dock&&shift.phase==Shift::Escape?shift.beam():1000.f);
+    }
     environment();
-    quay::street(p.x,p.z,high,g.roam);
+    if(!dock)quay::street(p.x,p.z,high,g.roam);
     sun.subject(true);
     actors(&sun);
     sun.stop();
@@ -220,12 +232,16 @@ void draw(Game &g,bool high,int fps,float t){
     if(fpsView){practice.effects(g);practice.hands(g);}
     sun.finish(high,look.blue);
     screen();
+    if(dock){dockHud(shift,t);return;}
     if(g.mode==1&&look.hidden)return;
     if(g.mode!=13&&g.mode!=14)hud(g.mode,g.stage,p.x,p.z,p.yaw,a.x,a.z,g.driving,g.near(),high,fps,g.speed,t,g.roam,g.selection);
     night.overlay(g,t);
     if(g.mode==1&&!practice.yard&&!look.hidden){
         using namespace fallen_hud;
         static Font hints;
+        if(g.roam&&!episode.active()&&germany::town(roundf(p.x/256),roundf(p.z/256))>=16){
+            rect(473,103,333,42,ink,.94f);hints.text(492,131,18,"N    Start night shift at this port",orange);
+        }
         int door=interior.entrance(g);
         if(door>=0){
             rect(442,489,395,42,ink,.93f);
@@ -238,9 +254,9 @@ void draw(Game &g,bool high,int fps,float t){
     }
 }
 int main(int argc,char**argv){
-    bool bench=false,high=false;
+    bool bench=false,high=false,fastDisplay=false,fullscreen=false,displayTest=false;
     for(int i=1;i<argc;i++){
-        std::string arg=argv[i];bench|=arg=="--benchmark";high|=arg=="--plus";if(arg=="--bridge")bridge.start();
+        std::string arg=argv[i];displayTest|=arg=="--test-display";fullscreen|=arg=="--fullscreen"||displayTest;fastDisplay|=arg=="--fast-display";bench|=arg=="--benchmark";high|=arg=="--plus";if(arg=="--bridge")bridge.start();
     }
     if(argc>1&&std::string(argv[1])=="--test"){
         Game test;test.mode=1;
@@ -270,15 +286,37 @@ int main(int argc,char**argv){
             auto t=race.target(test);test.p={t.x,t.z};race.tick(test,1);
         }
         if(race.race()||race.record!=6)return 8;
-        puts("Prolog, beide Zweige, 16 Routen, Blender-Import und 6 Tore geprüft");return 0;
+        puts("Prolog, beide Zweige, 18 Routen, Blender-Import und 6 Tore geprüft");return 0;
     }
     if(SDL_Init(SDL_INIT_VIDEO)){puts(SDL_GetError());return 1;}
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);
-    SDL_Window *w=SDL_CreateWindow("The Fallen | Zero Cargo",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,
+    int center=SDL_WINDOWPOS_CENTERED;
+    if(fastDisplay){
+        int best=0,hz=0;
+        for(int i=0;i<SDL_GetNumVideoDisplays();++i){
+            SDL_DisplayMode m{};
+            if(SDL_GetCurrentDisplayMode(i,&m)==0 && m.refresh_rate>hz){
+                best=i;hz=m.refresh_rate;
+            }
+        }
+        center=SDL_WINDOWPOS_CENTERED_DISPLAY(best);
+        printf("Selected display %d (%d Hz) via %s\n",best,hz,SDL_GetCurrentVideoDriver());
+    }
+    SDL_Window *w=SDL_CreateWindow("The Fallen | Zero Cargo",center,center,
         high?1280:864,high?720:486,SDL_WINDOW_OPENGL|((bench||bridge.active)?SDL_WINDOW_HIDDEN:0));
+    if(w&&fullscreen&&!bench&&!bridge.active&&SDL_SetWindowFullscreen(w,SDL_WINDOW_FULLSCREEN_DESKTOP)!=0)
+        fprintf(stderr,"Fullscreen unavailable: %s\n",SDL_GetError());
     if(!w||!SDL_GL_CreateContext(w)){puts(SDL_GetError());return 1;}
     printf("GPU %s\n",glGetString(GL_RENDERER));
-    if(!loadRoomMaps()){fputs("The Fallen 0.8 requires the private game data pack.\n",stderr);return 9;}
+    if(displayTest){
+        bool full=SDL_GetWindowFlags(w)&SDL_WINDOW_FULLSCREEN;
+        bool windowed=SDL_SetWindowFullscreen(w,0)==0&&!(SDL_GetWindowFlags(w)&SDL_WINDOW_FULLSCREEN);
+        printf("SDL fullscreen %d, windowed %d\n",full,windowed);
+        SDL_GL_DeleteContext(SDL_GL_GetCurrentContext());
+        SDL_DestroyWindow(w);SDL_Quit();
+        return full&&windowed?0:1;
+    }
+    if(!loadRoomMaps()){fputs("The Fallen 0.10 requires the private game data pack.\n",stderr);return 9;}
     SDL_GL_SetSwapInterval(bench||bridge.active?0:1);
     if(!bench)night.load();
     glNormal3f(0,0,0);
@@ -299,6 +337,14 @@ int main(int argc,char**argv){
         SDL_Event e;
         while(SDL_PollEvent(&e)){
             if(e.type==SDL_QUIT)run=false;
+            if(e.type==SDL_KEYDOWN&&e.key.keysym.sym==SDLK_F11){
+                if(!e.key.repeat&&!bridge.active){
+                    bool full=SDL_GetWindowFlags(w)&SDL_WINDOW_FULLSCREEN;
+                    if(SDL_SetWindowFullscreen(w,full?0:SDL_WINDOW_FULLSCREEN_DESKTOP)!=0)
+                        fprintf(stderr,"Fullscreen switch failed: %s\n",SDL_GetError());
+                }
+                continue;
+            }
             if(interior.inside()){
                 if(e.type==SDL_MOUSEMOTION){
                     interior.yaw+=e.motion.xrel*.003f;
@@ -334,10 +380,25 @@ int main(int argc,char**argv){
                 }else if(key==SDLK_ESCAPE)g.mode=1;
                 continue;
             }
-            if(bridge.active&&(key==SDLK_F11||key==SDLK_F2))continue;
-            if(key==SDLK_F11){
-                bool full=SDL_GetWindowFlags(w)&SDL_WINDOW_FULLSCREEN;
-                SDL_SetWindowFullscreen(w,full?0:SDL_WINDOW_FULLSCREEN_DESKTOP);continue;
+            if(bridge.active&&key==SDLK_F2)continue;
+            if(key==SDLK_n && (!g.mode || (g.mode==1&&g.roam&&!episode.active()&&
+               germany::town(roundf(g.p.x/256),roundf(g.p.z/256))>=16))){
+                int town=germany::town(roundf(g.p.x/256),roundf(g.p.z/256));
+                shift.start(town==17);practice.close();body=BodyFX{};look=View{};
+                night.reset();g=Game{};g.mode=15;continue;
+            }
+            if(g.mode==15){
+                if(key==SDLK_ESCAPE){g=Game{};continue;}
+                if(key==SDLK_r){shift.start(shift.east);continue;}
+                if(shift.phase==Shift::Intercept){
+                    shift.channel=(shift.channel+10+(key==SDLK_d)-(key==SDLK_a))%10;
+                    shift.gain=std::clamp(shift.gain+(key==SDLK_w)-(key==SDLK_s),0,4);
+                }
+                if(key==SDLK_SPACE)shift.action();
+                else if(shift.phase==Shift::Decide&&(key==SDLK_1||key==SDLK_2))
+                    shift.phase=key==SDLK_1?Shift::Published:Shift::Sheltered;
+                else if((shift.phase==Shift::Published||shift.phase==Shift::Sheltered||shift.phase==Shift::Lost)&&key==SDLK_RETURN)shift.start(!shift.east);
+                continue;
             }
             if(key==SDLK_F4){look.blue=!look.blue;continue;}
             if(key==SDLK_F2){high=!high;SDL_SetWindowSize(w,high?1280:864,high?720:486);continue;}
@@ -402,7 +463,7 @@ int main(int argc,char**argv){
                 case SDLK_f: if(!g.mode){g.roam=true;g.travel();}break;
                 case SDLK_m: if(!episode.active()&&!body.fallen&&g.roam&&(g.mode==1||g.mode==6))g.mode=g.mode==1?6:1;break;
                 case SDLK_LEFT: case SDLK_RIGHT:
-                    if(g.mode==6)g.selection=(g.selection+(e.key.keysym.sym==SDLK_LEFT?15:1))%16;
+                    if(g.mode==6)g.selection=(g.selection+(e.key.keysym.sym==SDLK_LEFT?germany::count-1:1))%germany::count;
                     break;
                 case SDLK_ESCAPE: if(g.mode==6){g.mode=1;break;} if(!g.mode)run=false;else if(g.mode<3)g.mode=3-g.mode;break;
                 case SDLK_q: if(g.mode!=1)run=false;break;
@@ -425,6 +486,7 @@ int main(int argc,char**argv){
         }
         auto k=bridge.active?bridge.keys.data():SDL_GetKeyboardState(nullptr);
         float elapsed=dt;
+        if(g.mode==15)shift.tick(dt,k[SDL_SCANCODE_D]-k[SDL_SCANCODE_A]);
         if(interior.inside())interior.update(k,dt);
         else if(!bench){
             look.back=g.mode==1&&k[SDL_SCANCODE_C];

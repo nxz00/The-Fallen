@@ -5,13 +5,15 @@
 namespace sites {
 struct Triangle {unsigned char rgb[3]; short xyz[9];};
 struct Assets {
-    std::vector<Triangle> mesh[2];
+    std::vector<Triangle> mesh[3];
     bool good=false;
     Assets(){
         std::ifstream in("Modelle/Standorte.bin",std::ios::binary);
         char magic[4];
         if(!in.read(magic,4)||memcmp(magic,"TF04",4))return;
-        for(auto &m:mesh){
+        for(int i=0;i<3;i++){
+            if(i==2){in.close();in.open("Modelle/Portico.bin",std::ios::binary);}
+            auto &m=mesh[i];
             unsigned count=0;
             if(!in.read((char*)&count,4)||!count||count>50000)return;
             m.resize(count);

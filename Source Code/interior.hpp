@@ -44,15 +44,32 @@ struct Interior {
           void main(){surface=gl_MultiTexCoord1.x;pos=gl_Vertex.xyz;gl_Position=ftransform();gl_FrontColor=gl_Color;})");
         GLuint fragment=compiler.compile(GL_FRAGMENT_SHADER,R"(#version 120
           varying vec3 pos; varying float surface;
-          uniform float workshop; uniform sampler2D finish;
+          uniform vec3 camera; uniform float workshop; uniform sampler2D finish;
           void main(){
             vec3 normal=normalize(cross(dFdx(pos),dFdy(pos)));
             vec3 base=gl_Color.rgb;
+            vec3 viewDir=normalize(camera-pos);
+            float polish=0.;
+            float shininess=18.;
             if(surface>.5){
                 vec3 n=abs(normal);
                 vec2 uv=n.y>.7?pos.xz:(n.x>.7?pos.zy:pos.xy);
                 vec3 tex=texture2D(finish,uv*vec2(.62,.85)).rgb;
                 base*=max(vec3(.24),1.+(tex-.805)*1.76);
+                // Brushed steel, sealed floorboards and matte plaster reflect differently.
+                float grain=dot(tex,vec3(.3,.6,.1));
+                polish=(surface>2.5?.47:(surface<1.5?.23:.045))*(.4+.7*grain);
+                shininess=surface>2.5?54.:24.;
+                if(pos.y<.012&&normal.y>.95){
+                    // Project sunset through the west casements, including their mullions.
+                    vec2 pane=vec2(abs(pos.z+.28*(pos.x+5.))-2.6,.34*(pos.x+5.)-1.51);
+                    float penumbra=.025+.018*(pos.x+5.);
+                    float aperture=(1.-smoothstep(1.86-penumbra,1.86+penumbra,abs(pane.x)))*
+                                   (1.-smoothstep(.49-penumbra,.49+penumbra,abs(pane.y)));
+                    float bar=abs(mod(pane.x+.47,.94)-.47);
+                    float frame=smoothstep(.0,.055+penumbra,min(bar,abs(pane.y)));
+                    base+=base*vec3(.83,.48,.21)*aperture*(.18+.82*frame);
+                }
             }
             float edge=min(5.-abs(pos.x),6.-abs(pos.z));
             float ao=mix(.55,1.,smoothstep(0.,.76,max(0.,edge)+max(0.,pos.y)));
@@ -60,6 +77,9 @@ struct Interior {
             for(int i=-1;i<=1;i++){
               vec3 delta=vec3(float(i)*3.65,2.88,i==0?-3.2:.66)-pos;
               float lambert=max(0.,dot(normal,normalize(delta)));
+              vec3 halfway=normalize(viewDir+normalize(delta));
+              float highlight=pow(max(0.,dot(normal,halfway)),shininess);
+              light+=vec3(1.,.84,.62)*polish*highlight*lambert*9./(1.+dot(delta,delta));
               light+=vec3(1.,.72,.43)*(.26+lambert)*3.3/(1.6+dot(delta,delta));
             }
             float side=exp(-.39*(5.-abs(pos.x)))*smoothstep(.0,.87,pos.y);
@@ -85,7 +105,7 @@ struct Interior {
         float eye=1.57f+.025f*sinf(phase);
         gluLookAt(x,eye,z,x+sinf(yaw),eye+tanf(pitch),z-cosf(yaw),0,1,0);
         auto light=high?fixture():0;
-        if(light){glUseProgram(light);glUniform1f(glGetUniformLocation(light,"workshop"),kind);}
+        if(light){glUseProgram(light);glUniform3f(glGetUniformLocation(light,"camera"),x,eye,z);glUniform1f(glGetUniformLocation(light,"workshop"),kind);}
         glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
         rooms::draw(kind);
         roomMaterial(0);glDisable(GL_BLEND);
@@ -100,7 +120,7 @@ struct Interior {
             glTexCoord2f(0,1);glVertex3f(-1.48,1.18,-5.945);glEnd();
             glBindTexture(GL_TEXTURE_2D,0);glDisable(GL_TEXTURE_2D);
         }
-        screen();using namespace fallen_hud;
+        screen();glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);using namespace fallen_hud;
         if(look.hidden)return;
         static Font f;
         if(message>0){

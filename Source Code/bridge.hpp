@@ -50,8 +50,8 @@ struct Bridge {
         auto surf=SDL_CreateRGBSurfaceWithFormat(0,w,h,24,SDL_PIXELFORMAT_RGB24);
         for(int i=0;i<h;i++)memcpy((char*)surf->pixels+i*surf->pitch,data.data()+3*w*(h-i-1),3*w);
         SDL_SaveBMP(surf,".build/browser.bmp");SDL_FreeSurface(surf);
-        printf("STATE {\"mode\":%d,\"z\":%f,\"x\":%f,\"stage\":%d,\"fallen\":%s,\"trunk\":%f,\"aim\":%f,\"shots\":%d,\"score\":%d,\"frame\":%d,\"driving\":%d,\"vehicle\":%d,\"weapon\":%d,\"room\":%d,\"clues\":%d}\n",
-            g.mode,g.p.z,g.p.x,g.stage,body.fallen?"true":"false",lid,practice.aim,practice.r.shots,practice.r.score,frame,g.driving,g.variant,practice.r.weapon,room,clues);
+        printf("STATE {\"mode\":%d,\"z\":%f,\"x\":%f,\"stage\":%d,\"fallen\":%s,\"trunk\":%f,\"aim\":%f,\"shots\":%d,\"score\":%d,\"frame\":%d,\"driving\":%d,\"vehicle\":%d,\"weapon\":%d,\"room\":%d,\"clues\":%d,\"shift\":%d,\"locks\":%d,\"aligned\":%d,\"cargo\":%.3f,\"city\":%d,\"speed\":%.3f,\"beam\":%.3f,\"runner\":%.3f}\n",
+            g.mode,g.p.z,g.p.x,g.stage,body.fallen?"true":"false",lid,practice.aim,practice.r.shots,practice.r.score,frame,g.driving,g.variant,practice.r.weapon,room,clues,int(shift.phase),shift.locks,int(shift.aligned()),shift.cargo(),g.selection,g.speed,shift.beam(),shift.runner);
         fflush(stdout);
     }
 };

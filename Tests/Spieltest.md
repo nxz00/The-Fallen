@@ -65,3 +65,14 @@ Der Ablauf prüft unter anderem die geöffnete Heckklappe, beide Kassetten-Szene
 ## Aufnahme 0.7
 
 Aus dem Projektstamm nacheinander `python3 Tests/tour.py` und `python3 Tests/video.py --tour` ausführen. Die Tour steuert den nativen Prozess direkt. Die zweiteilige Prüfung nutzt dieselbe lokale Eingabeschnittstelle wie Playwright. Die Aufnahme überprüft die beiden Raumkennungen und die gesammelten Hinweise zusätzlich zum Fahrzeug- und Waffenwechsel. Den Browser-Test separat mit `Tests/browser.sh` durchführen. Alle drei Läufe verwenden dieselben temporären Pfade und müssen nacheinander laufen.
+
+## Automatisierte Innenräume
+
+Mit `FALLEN_ROOMS=1 Tests/browser.sh` die Wohnung und Funkwerkstatt in Lite prüfen. Mit `FALLEN_ROOMS=1 FALLEN_PLUS=1 Tests/browser.sh` in Plus wiederholen. Die Hinweise müssen nacheinander den Status 1 und 3 liefern. In `.build/apartment.png` und `.build/workshop.png` auf lesbare Schrift und Fensterlicht achten. Der nächste Lauf überschreibt die Bilder.
+
+## 0.10 · Hafen und Kurven
+
+- `./build.sh` prüft unter anderem die 18 Kombinationen aus Anfahrt, Richtung und Bildrate. Bei 36 km/h muss der Wagen die Kreuzung ohne Überlappung verlassen und schneller als 6 m/s bleiben. Frontalkollisionen müssen weiterhin abbremsen. Der Krantest prüft beide Häfen mit 24, 60 und 120 Schritten pro Sekunde.
+- `FALLEN_SHIFT=1 Tests/browser.sh` und `FALLEN_SHIFT=1 FALLEN_PLUS=1 Tests/browser.sh` prüfen die Hafenziele, einen Funkfehler, Zeitablauf, Neustart, Pendeln, Absetzen, den Suchscheinwerfer und beide Entscheidungen. Enter darf die Flucht nicht überspringen.
+- `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./start.sh --test-display` prüft die SDL-Zustände beim Umschalten. Für einen sichtbaren Test in der Desktop-Sitzung zusätzlich F11 im Menü, in der Wohnung und beim Kran drücken.
+- `python3 Tests/tour.py && python3 Tests/video.py --tour` erzeugt lokal `Videos/Gameplay-0.10.mp4`. Rund 5 GB freien Platz für die Rohbilder einplanen. Den Videolauf und die Browserläufe nacheinander starten.

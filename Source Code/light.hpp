@@ -25,7 +25,7 @@ void main(){
 constexpr const char* frag=R"(#version 120
 uniform sampler2DShadow depth;
 uniform sampler2D grain,road,brick,skyMap;
-uniform float scans;
+uniform float scans,tide,searchX;
 vec3 reflectSky(vec3 r){
     vec2 st=vec2(.565+atan(r.x,-r.z)*.159155,.51-asin(clamp(r.y,0.,1.))*.31831);
     return texture2D(skyMap,st,2.).rgb;
@@ -43,9 +43,23 @@ void main(){
     float nd=dot(n,sun);
     float edge=max(abs(shadow.x-.5),abs(shadow.y-.5));
     float light=shadow2D(depth,shadow-vec3(0.,0.,.00044)).r;
+    if(edge<.49 && distance(camera,world)<36.){
+        // Filter the solar penumbra at contact edges.
+        for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)
+            light+=shadow2D(depth,shadow+vec3(float(i)*.0008,float(j)*.0008,-.00044)).r;
+        light*=.2;
+    }
     light=mix(light,1.,smoothstep(.425,.495,edge));
     vec3 c=gl_Color.rgb;
     vec3 v=normalize(camera-world);
+    if(world.y<-.55 && world.y>-.62 && n.y>.95 && scans>.5){
+        vec2 st=world.xz*vec2(.031,.14);
+        vec2 ripple=texture2D(grain,st*.079+vec2(.009,-.016)*tide).rg-.5;
+        ripple+=.42*(texture2D(grain,st*.19+vec2(-.017,.012)*tide).rg-.5);
+        vec3 r=reflect(-v,normalize(vec3(.09*ripple.x,1.,.17*ripple.y)));
+        float glimmer=pow(max(0.,dot(r,normalize(vec3(.12,.19,-1.)))),95.);
+        c=mix(c,reflectSky(r),.22+.54*pow(1.-abs(v.y),3.))+vec3(1.,.55,.18)*glimmer;
+    }
     float lit=light*max(nd,0.);
     vec3 hue=mix(vec3(.72,.79,.96),vec3(1.13,1.025,.94),min(1.,light*.38+lit));
     if(abs(world.y)<.006 && abs(n.y)>.94 && c.b>c.g){
@@ -106,6 +120,7 @@ void main(){
     vec3 col=c*mix(vec3(.48,.56,.67),vec3(1.19,1.005,.81),min(1.,light*.24+lit));
     float spec=pow(max(0.,dot(reflect(-v,n),sun)),28.);
     col+=vec3(1.,.74,.44)*(.105*lit+spec*light*.17);
+    if(searchX<10.)col+=vec3(.92,.56,.14)*(1.-smoothstep(.77,1.22,length(world.xz-vec2(searchX,2.4))));
     col*=mix(vec3(1.),vec3(.39,.55,.81),blue);
     float glass=step(.24,c.b)*step(c.r*1.23,c.b)*step(abs(n.y),.52);
     col+=glass*vec3(.085,.109,.13)*max(.0,reflect(-v,n).y);
@@ -210,11 +225,11 @@ struct Sun {
         }
         printf("Abendlicht: %s\n",shader?"aktiv":"Fallback");
     }
-    template<class Scene,class Actors> void project(float x,float z,bool high,bool roam,Scene render,Actors actors){
+    template<class Scene,class Actors> void project(float x,float z,bool high,int roam,Scene render,Actors actors){
         init();if(!shader)return;
         // Retain static depth across frames. Plus composites moving silhouettes separately.
         int u=std::round(x/16),w=std::round(z/16);
-        static int oldU=999,oldW=999;static bool oldHigh=false,oldRoam=false;
+        static int oldU=999,oldW=999;static bool oldHigh=false;static int oldRoam=-1;
         bool refresh=oldU!=u||oldW!=w||roam!=oldRoam||high!=oldHigh;
         if(!high&&!refresh)return;
         oldU=u;oldW=w;oldRoam=roam;oldHigh=high;

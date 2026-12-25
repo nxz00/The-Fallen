@@ -124,12 +124,17 @@ inline void person(int id,float phase,float amount,float crouch=0,int part=0,flo
     const int jeans=mara?0x36404b:niko?0x282e36:0x454239;
     const int shoes=mara?0x573a30:niko?0x242125:0x573522;
     const float step=std::sin(phase)*amount;
+    // Short contact phase and a compact recovery, with deeper knee flexion at speed.
+    float run=std::max(0.f,amount-1.f);
     float bend=crouch*.79f, stride=step*(.53f-.2f*crouch);
-    Frame pelvis{{0,-.076f*step*step-.85f*(1.f-std::cos(bend)),.105f*crouch}};
-    Frame body=pelvis.joint({0,.94f,0},-.27f*crouch-.081f*amount);
+    float transfer=.021f*amount*std::cos(phase);
+    Frame pelvis{{transfer,-.076f*step*step+.055f*run*(1.f-std::cos(2*phase))-.85f*(1.f-std::cos(bend)),.105f*crouch}};
+    Frame body=pelvis.joint({0,.94f,0},-.27f*crouch-.081f*amount-.19f*run);
     float shoulder=mara?.175f:niko?.215f:.203f;
     for(float s:{-1.f,1.f}){
-        float swing=stride*s,fold=.83f*std::fmax(0.f,-s*std::cos(phase)*amount);
+        float lift=std::max(0.f,s*std::cos(phase));
+        float swing=stride*s,fold=(.8f+.38f*run)*lift*lift*amount;
+        swing+=.27f*fold;
         Frame leg=pelvis.joint({s*.094f,.936f,0},bend+swing+.08f*amount);
         int first=s<0?1:5;
         if(full||part==first)sculpt(leg,jeans,{{-.453,.064,.073},{-.41,.07,.078,-.009},{-.38,.069,.076},{-.31,.074,.08},{-.22,.085,.097,-.006},{-.14,.091,.114},{-.04,.097,.118},{.04,.086,.099}});
@@ -144,14 +149,14 @@ inline void person(int id,float phase,float amount,float crouch=0,int part=0,flo
         box(shoe,0x211c1c,0,.038,.083,.018,.062,.009);
         if(mara)box(shin,0x242a34,0,-.28,.071,.032,.05,.009);
         }
-        float angle=-swing*.82f-.1f+crouch*.44f;
+        float angle=-s*stride*.9f-.1f+crouch*.44f-.15f*run;
         Frame arm=body.joint({s*shoulder,.443f,0},angle);
         if(full||part==first+2){
         sculpt(arm,coat,{{-.32,.055,.064,0,s*.049f},{-.284,.06,.063,0,s*.044f},{-.259,.063,.071,0,s*.045f},{-.246,.062,.067,0,s*.043f},{-.16,.072,.081,0,s*.039f},{-.07,.078,.092,0,s*.023f},{.009,.073,.088},{.044,.053,.066,0,-s*.014f},{.066,.031,.034,0,-s*.022f}});
         if(mara)patch(arm,0xe3aa74,{-.05,-.199,.068},{.014,-.195,.078},{.014,-.180,.08},{-.05,-.184,.069});
         }
         if(full||part==first+3){
-        Frame wrist=arm.joint({s*.049f,-.296f,0},.36f+.63f*amount+.37f*crouch);
+        Frame wrist=arm.joint({s*.049f,-.296f,0},.36f+.63f*amount+.37f*crouch+.23f*run);
         sculpt(wrist,coat,{{-.25,.046,.048},{-.215,.044,.052},{-.19,.049,.057},{-.172,.047,.054},{-.121,.057,.063},{-.066,.061,.07},{-.031,.055,.064},{.012,.059,.063}});
         sculpt(wrist,trim,{{-.254,.047,.05},{-.22,.048,.054}});
         if(frank&&s<0)sculpt(wrist,0xd3a963,{{-.276,.044,.048},{-.254,.046,.047}});

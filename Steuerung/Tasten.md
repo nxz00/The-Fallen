@@ -87,3 +87,14 @@ In der Spielwelt aktiviert die Waffenwahl die Ich-Perspektive. Beim Einsteigen o
 - **G** springt zu Fuß in einen Sturz. **Z** richtet die Figur wieder auf.
 - **K** wechselt bei Stillstand in der freien Fahrt zwischen Mistral, Fjord und Violet.
 - **7** zieht die Eiche L7, **8** die Falke M24.
+
+## 0.10 · Nachtschicht
+
+**N** startet im Hauptmenü den Nordhafen. Alternativ in der freien Fahrt mit **M** die Karte öffnen, Nordhafen oder Osthafen wählen, mit **Enter** reisen und dort **N** drücken. Die Schicht ist eigenständig. **Esc** führt ins Hauptmenü.
+
+1. Suche mit **A/D** den orangefarbenen Kanal. Gleiche mit **W/S** die Höhe des grünen Balkens an. Drücke die **Leertaste** pro Treffer. Jeder Fehlversuch kostet vier Sekunden.
+2. Bewege die Laufkatze mit **A/D**. Lass vor dem Ziel los, weil die Kiste weiterpendelt. Sobald die Markierung grün wird, senkst du sie mit der **Leertaste** ab.
+3. Nur im Osthafen musst du den Zeugen zur Fähre bringen. Halte **D** zum Laufen und lass rechtzeitig los, um dich vor dem Suchscheinwerfer zu verstecken.
+4. **1** veröffentlicht die Liste. **2** bringt zuerst den Zeugen in Sicherheit. Die Wahl verändert das Ende dieser Schicht. Danach wechselt **Enter** den Hafen. **R** wiederholt den Auftrag.
+
+**F11** schaltet auch in der Nachtschicht und in Innenräumen das Vollbild um. Mit `./start.sh --plus --fullscreen` startet Plus sofort im Vollbild.

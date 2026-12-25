@@ -5,11 +5,11 @@ tags: [the-fallen, welt]
 # Deutschland als offene Spielwelt
 
 > [!info] Spielbarer Stand
-> Der Prolog bleibt im erfundenen Hamburger Hafenviertel **Nebelwerder**. Nur in der freien Erkundung führt ein durchgehendes Straßengitter durch Felder und Wälder zu den 16 Landeshauptstädten. Sie sind als vereinfachte Häuserblöcke angelegt. Lage, Entfernungen und Straßennetz weichen von der Wirklichkeit ab.
+> Der Prolog bleibt im erfundenen Hamburger Hafenviertel **Nebelwerder**. Nur in der freien Erkundung führt ein durchgehendes Straßengitter durch Felder und Wälder zu den 16 Landeshauptstädten und den beiden Häfen. Sie sind als vereinfachte Häuserblöcke angelegt. Lage, Entfernungen und Straßennetz weichen von der Wirklichkeit ab.
 
 ## Wie groß ist das Raster?
 
-Die freie Fahrt nutzt 280 × 475 Kacheln mit je 256 m Seitenlänge. Das ergibt 71,68 km × 121,6 km und damit rund **8.716 km² Rasterfläche**. Vorher waren es 14 × 19 Kacheln. Bei gleicher Kachelgröße ergibt das 20-mal so viel Breite und 25-mal so viel Länge, zusammen **500-mal so viel Fläche**.
+Die freie Fahrt nutzt 320 × 500 Kacheln mit je 256 m Seitenlänge. Das ergibt 81,92 km × 128 km und damit rund **10.486 km² Rasterfläche**. Gegenüber 133.000 Kacheln in 0.9 sind das rund 20,3 Prozent mehr. In Nordhafen und Osthafen startet **N** eine Nachtschicht. Siehe [[Tasten]].
 
 Die Fläche umfasst auch Gebäude, Felder und andere Kulissen. Befahrbar sind vor allem die Straßen und ihre Ränder. Die 16 Stadtkerne bleiben vereinfachte Modelle. In der Nähe der Spielfigur werden die benötigten Kacheln geladen.
 

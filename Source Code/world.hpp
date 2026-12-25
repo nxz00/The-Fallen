@@ -4,8 +4,8 @@
 #include <chrono>
 namespace germany {
 // Deliberately compressed, hand-placed hubs. Grid cells are 256 m across.
-// 14 × 19 original tiles enlarged by 20 east/west and 25 north/south.
-constexpr int minI=-149, maxI=130, minJ=-87, maxJ=387;
+// Northern freight corridor. Only the nearby 3 x 3 cells are resident.
+constexpr int minI=-169, maxI=150, minJ=-112, maxJ=387;
 constexpr bool inside(int i,int j){return i>=minI && i<=maxI && j>=minJ && j<=maxJ;}
 constexpr int cacheIndex(int i,int j){return ((i-minI)%3)*3+(j-minJ)%3;}
 struct Hub {
@@ -13,11 +13,12 @@ struct Hub {
     int i,j;
     constexpr Hub(const char *n,int east,int south):name(n),i(east*20),j(south*25){}
 };
-constexpr std::array<Hub,16> hubs{{
+constexpr std::array<Hub,18> hubs{{
     {"Hamburg",0,0},{"Kiel",0,-2},{"Schwerin",2,0},{"Berlin",5,3},
     {"Potsdam",4,3},{"Dresden",5,7},{"Magdeburg",2,4},{"Erfurt",1,7},
     {"München",3,14},{"Stuttgart",-2,12},{"Saarbrücken",-6,11},{"Mainz",-4,9},
-    {"Wiesbaden",-4,8},{"Düsseldorf",-6,6},{"Hannover",0,3},{"Bremen",-2,1}
+    {"Wiesbaden",-4,8},{"Düsseldorf",-6,6},{"Hannover",0,3},{"Bremen",-2,1},
+    {"Nordhafen",-3,-4},{"Osthafen",6,-3}
 }};
 constexpr int count=hubs.size();
 inline int nearest(float x,float z){
@@ -177,7 +178,7 @@ inline void tile(int i,int j,bool high){
     glBegin(GL_TRIANGLES);
     if(n>=0){
         if(n==0)p.seed=912391;
-        p.roads(n==15?0:n==3?1:-1);
+        p.roads(n>=16?2:n==15?0:n==3?1:-1);
     }
     p.flat(0x788056,-128,128,-.06f,-128,128);
     if(n<0)p.flat(0x544f68,-6,6,0,-6,6);

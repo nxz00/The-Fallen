@@ -1,12 +1,18 @@
 # The Fallen
 
-**Version 0.8 · Zero Cargo und Side B** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
+**Version 0.10 · Nachtschicht** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
 
 ![Nebelwerder](Bilder/Start05.jpg)
 
 Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara Voss, Niko Orlow und Franklin Salgado heraus, wer in Hamburg noch an der Nachtschicht verdient.
 
-## Version 0.8
+## Version 0.10
+
+Mit **N** direkt in Nordhafen starten. Stimme den Empfänger ab, setze die Lohnkiste mit dem Kran ab und entscheide, ob die Liste sofort an die Öffentlichkeit geht. **Enter** nach dem Ende wechselt zum Osthafen. Hier musst du den Zeugen am Suchscheinwerfer vorbeibringen. [Alle Tasten](Steuerung/Tasten.md)
+
+`./start.sh --plus --fullscreen` öffnet Plus im Vollbild. Die [Unreal-Szenen](Anleitung/Entwicklungsablauf.md) sind separate Studien. Das spielbare Linux-Spiel nutzt SDL2 und OpenGL.
+
+## Spieldaten
 
 Neue Oberflächen für Eiche, Beton und Stahl, weiche Kontaktschatten, größere Untertitel und überarbeitete Sturzphysik. Der öffentliche Quellcode lässt sich kompilieren und mit `./start.sh --test` prüfen. Für das Spiel und die Aufnahme benötigt man zusätzlich das private Materialpaket in `Private/`. Das Paket und die ausführbare Datei werden ab 0.8 nicht veröffentlicht. Frühere MIT-Versionen bleiben in der Historie verfügbar. Die Trennung verhindert keinen Umbau mit eigenen Daten.
 
@@ -51,7 +57,7 @@ Die Rösterei und das Berliner Funkhaus lassen sich mit `./blender.sh --welt` ö
 
 ## Was die Karte zeigt
 
-Die freie Fahrt lädt nahe Kacheln aus einem 280 × 475 Kacheln großen Raster. Mit 256 Metern pro Kante sind das rund 8.716 km² einschließlich der Kulissen, die 500-fache Rasterfläche von Version 0.2. Die 16 Landeshauptstädte sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
+Die freie Fahrt lädt nahe Kacheln aus einem 320 × 500 Kacheln großen Raster. Mit 256 Metern pro Kante sind das rund 10.486 km² einschließlich der Kulissen. Die 16 Landeshauptstädte sowie Nordhafen und Osthafen sind über ein frei befahrbares, stark verkürztes Raster verbunden. Sie verwenden ähnliche generierte Häuserblöcke. Der Prolog hat eine eigene Hafenszene in Hamburg. Reale Straßenzüge, fahrender Verkehr, Speichern, Server, DLCs und eine realistische High-End-Darstellung fehlen noch. Kollisionen sind für Gebäude und Fahrbereiche vereinfacht, kleinere Dekoration ist durchlässig.
 
 ![Testkarte](Bilder/Karte.png)
 

@@ -44,13 +44,17 @@ int main(){
         assert(fabsf((fx.pos[5]-fx.pos[12]).length()-fx.radius(5)-fx.radius(12))<.00001f);
         assert((fx.pos[5]-start).length()>(fx.pos[12]-start).length());
     }
-    {
-        Game g; g.mode=1;g.vehicle={32,32};g.height=.04f;
+    // A fast impact near the floor must rebound just like one from higher up.
+    for(float clearance:{.003f,.04f}){
+        Game g; g.mode=1;g.vehicle={32,32};g.height=clearance;
         BodyFX fx;fx.trigger(g);
         for(int i=0;i<13;i++)fx.old[i]=fx.pos[i]+BodyFX::Vec{0,8*BodyFX::h,0};
         fx.tick(g,BodyFX::h);
         // Friction must not erase the normal rebound of a vertical drop.
-        assert(fx.pos[2].y>fx.old[2].y&&fx.pos[8].y>fx.old[8].y);
+        for(int ankle:{2,8}){
+            float speed=(fx.pos[ankle].y-fx.old[ankle].y)/BodyFX::h;
+            assert(speed>1.3f&&speed<1.6f);
+        }
     }
     auto a=exercise(30),b=exercise(120);
     for(int i=0;i<13;i++)assert((a.pos[i]-b.pos[i]).length()<.001f);
@@ -65,6 +69,16 @@ int main(){
     for(float yaw:{0.f,.7f,1.57f}){
         Game g;
         float c=cosf(yaw),s=sinf(yaw);
+        {
+            using V=BodyFX::Vec;
+            g.vehicle={0,0,yaw};
+            V n{c,0,s},along{-s,0,c};
+            V point=n*.91f;
+            V previous=point+n*.05f-along*.03f;
+            BodyFX::carContact(g,point,0,&previous);
+            assert((point-n*(1.04f+BodyFX::radius(0))).length()<1e-5f);
+            assert((point-previous-along*.03f).length()<1e-5f);
+        }
         g.vehicle={g.p.x+2*c,g.p.z+2*s,yaw};
         g.walkX=6*c;g.walkZ=6*s;
         BodyFX fx;fx.trigger(g);

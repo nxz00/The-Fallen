@@ -59,7 +59,7 @@ struct Game {
         if(footSpace(p.x+walkX*dt,p.z))p.x+=walkX*dt;else {hitX=walkX;walkX=0;}
         if(footSpace(p.x,p.z+walkZ*dt))p.z+=walkZ*dt;else {hitZ=walkZ;walkZ=0;}
         float pace=height>0?0:hypotf(walkX,walkZ);
-        phase=remainderf(phase+pace*dt*(crouching?4.f:2.65f),6.2831853f);
+        phase=remainderf(phase+pace*dt*(crouching?4.f:2.75f-.7f*std::clamp((pace-3.85f)/3.55f,0.f,1.f)),6.2831853f);
         amount+=(std::min(1.f,pace/3.5f)-amount)*dt*15;
     }
     // Sample the perimeter of the rotated coupe. Maximum step is under half
@@ -87,6 +87,13 @@ struct Game {
         // Brake against the current direction before engaging reverse.
         bool braking=f*speed<0;
         float drive=braking?0:f*(f>0?power/(1+.029f*v):3.8f);
+        // Full lock requests a tight urban turn. Reserve grip for steering
+        // before acceleration saturates the front axle.
+        if(!braking && f>0 && v>4 && !handbrake){
+            float targetSpeed=7.6f;
+            float assist=std::clamp(fabsf(r),0.f,1.f);
+            drive+=assist*(std::clamp((targetSpeed-v)*2.1f,-4.8f,drive)-drive);
+        }
         float drag=.0031f*v*v+.19f+(f==0?.45f:0);
         float decel=drag+(braking?brakes:0)+(handbrake?5.8f:0);
         speed+=dt*(handbrake?0:drive);
@@ -119,7 +126,19 @@ struct Game {
         lateral+=(yawRate*rear-lateral)*blend;
         speed-=forceF*sf*dt/mass;
         float turn=dt*yawRate;
-        if(!carSpace(p.x,p.z,p.yaw+turn)){turn=0;yawRate=0;}
+        if(turn!=0&&!carSpace(p.x,p.z,p.yaw+turn)){
+            // Let the inside corner pivot clear of a curb instead of
+            // permanently locking steering against it. Bound by swept radius.
+            float sweep=2.38f*fabsf(turn);
+            bool clear=false;
+            for(auto shift:{Pose{sweep,0},Pose{-sweep,0},Pose{0,sweep},Pose{0,-sweep}}){
+                float x=p.x+shift.x,z=p.z+shift.z;
+                if(carSpace(x,z,p.yaw)&&carSpace(x,z,p.yaw+turn)){
+                    p.x=x;p.z=z;clear=true;break;
+                }
+            }
+            if(!clear){turn=0;yawRate=0;}
+        }
         // Preserve world momentum while the chassis rotates underneath it.
         float c=cosf(p.yaw),s=sinf(p.yaw);
         float vx=s*speed+c*lateral,vz=-c*speed+s*lateral;
@@ -141,7 +160,7 @@ struct Game {
             position=start+step*lo;
             float closing=fabsf(normal);
             impact=std::max(impact,closing);
-            float friction=.31f*closing;
+            float friction=.13f*closing;
             tangent-=std::clamp(tangent,-friction,friction);
             normal=closing<1.f?0:-normal*.13f;
             yawRate*=std::max(.38f,1.f-.09f*closing);

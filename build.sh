@@ -22,3 +22,5 @@ g++ -std=c++17 -Wall -Wextra -O2 Tests/range.cpp -o .build/range
 .build/range
 g++ -std=c++17 -O2 Tests/fleet.cpp .build/story.a -o .build/fleet
 .build/fleet
+g++ -std=c++17 -O2 Tests/shift.cpp -o .build/shift
+.build/shift

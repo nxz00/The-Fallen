@@ -119,3 +119,29 @@ Englische Spieloberfläche und 22 vorproduzierte Dialogabschnitte. Animierter Ko
 - Neue Blender-Materialien, Schreibtischleuchte, Kontaktschatten und detailliertere Einrichtung. Größere Untertitel und weniger Hinweise bei Sprachausgabe.
 - Gewichtsabhängige Gelenke, Körperkontakte, Wandgleiten und Bodenreibung. Tests für Kopfkontakt und Rückprall.
 - Öffentliche Builds enthalten keine privaten Materialkarten. GitHub Actions prüft den Code ohne diese Daten. Der lokale Aufnahmebefehl ist `python3 Tests/tour.py && python3 Tests/video.py --tour`.
+
+## 0.8 · T15, 22. Dezember 2026
+
+- [[012 - Umzug auf den T15]] und [[T15]] dokumentieren die Übergabe. Das Projekt läuft lokal mit dem privaten Materialpaket.
+- Sturzphysik verwendet die Abwärtsgeschwindigkeit vor dem Bodenkontakt. Bei 8 m/s prüfen zwei Startabstände den Rückprall beider Knöchel. Fahrzeugkontakt und Aufstehen bleiben Teil des Tests.
+- Playwright hat in Lite und Plus je 36 Zustände erfasst. Die native Tour mit Wohnung, Funkwerkstatt, Fahrt und Hechtsprung lief bis zum Ende.
+- Kurzer Render-Test auf i5-1145G7 mit Iris Xe nach der Physikänderung. Lite 367,6 FPS bei 6,31 ms p95, Plus 228,0 FPS bei 7,70 ms p95. Die längere Messfahrt und die Messung auf dem ursprünglichen Zielgerät bleiben offen.
+- GLB-Export der beiden Blender-Schauplätze strukturell geprüft. Import und Kollisionen in Unreal bleiben offen.
+
+## 0.9 · Fensterlicht und Fahrzeugkontakt
+
+- [[013 - Grafik und Werkzeuge]] dokumentiert den Auftrag. In Plus fällt Abendlicht durch die Fensterstreben auf den Boden. Streiflicht folgt Blickrichtung und Material.
+- Beim Kontakt mit einem Fahrzeug bleibt die Bewegung entlang der Karosserie erhalten. Die Positionskorrektur erzeugt keinen zusätzlichen Rückstoß. Tests prüfen drei Fahrzeugwinkel.
+- Die Innenraumtexte verwenden wieder Transparenz. Playwright hat in beiden Profilen jeweils 36 Zustände im Hauptlauf und zehn im Raumtest erfasst. Die Aufnahmen zeigen in beiden Räumen wieder lesbare Schrift.
+- Kurzer Render-Test auf Iris Xe. Lite 493,9 FPS bei 5,31 ms p95, Plus 206,5 FPS bei 9,24 ms p95. Die längere Messfahrt bleibt offen.
+- Lokale Gameplay-Tour mit zwei Hinweisen, Kurvenfahrt, Bremsung und Hechtsprung. 1.018 Bilder bei 24 Bildern pro Sekunde mit Ton unter `Videos/Gameplay-09.mp4`.
+
+## 0.10 · Nachtschicht in Nordhafen und Osthafen
+
+[[014 - Nordhafen]] · [[Tasten]] · [[Spieltest]]
+
+- Zwei Hafenaufträge mit Funkabgleich, pendelnder Kranlast und zwei Ausgängen. In Osthafen folgt die Flucht zum Anleger. Das Raster wuchs von 133.000 auf 160.000 Felder. 18 Ziele sind anwählbar.
+- Blender liefert den Portalkran für das laufende Spiel und für die separate Unreal-Szene. Die Plus-Darstellung nutzt Wasserreflexe, gefilterte Schatten und einen beweglichen Lichtkegel. Der Editor hat Nordhafen gespeichert und die beiden Kräne nach erneutem Laden erkannt.
+- Beim Abbiegen bleibt mehr Haftung zum Lenken übrig. Die Karosserie kann sich bei leichtem Kontakt von der Ecke lösen. Hindernisse bremsen weiterhin. Die Laufbewegung nutzt 48 Phasen. Die Sturzsimulation dämpft die Bewegung entlang der Gelenke.
+- Das Spiel unterstützt `--fullscreen` und F11. SDL meldete im Test ohne Bildschirm erfolgreich Vollbild und danach Fenstermodus.
+- Alle sechs Playwright-Läufe bestanden. Je Profil waren es 36 Zustände im Hauptlauf, zehn im Raumtest und 133 im Hafentest. Kurzer Render-Test auf Iris Xe in den Fensterauflösungen, Lite 287,6 FPS bei 8,68 ms p95 und Plus 150,2 FPS bei 12,82 ms p95. Die Werte sagen wenig über die Bildrate bei längeren Fahrten in Desktopauflösung aus.

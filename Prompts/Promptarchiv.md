@@ -18,6 +18,7 @@ tags: [the-fallen]
 11. [[011 - Steam]] → [[Änderungen]]
 12. [[012 - Umzug auf den T15]] → [[Entwicklungsablauf]]
 13. [[013 - Grafik und Werkzeuge]] → [[Änderungen]]
+14. [[014 - Nordhafen]] → [[Änderungen]] und [[Tasten]]
 
 Für weitere Wünsche im Ordner **Prompts** eine fortlaufend nummerierte Notiz anlegen, hier verlinken und bei der Umsetzung den Eintrag in [[Änderungen]] ergänzen. Projektprompts im Wortlaut im Vault ablegen, hier verlinken und nach Prüfung auf private Inhalte mit GitHub abgleichen. Neue Chats werden nicht automatisch erfasst.
 

@@ -16,3 +16,13 @@ graphify-out/
 
 /Private/
 /Das Spiel selbst/TheFallen
+
+__pycache__/
+/Videos/Gameplay-0.10.mp4
+/Unreal/SourceArt/
+/Unreal/Content/Maps/
+/Unreal/Content/Sites/
+/Unreal/Intermediate/
+/Unreal/Saved/
+/Unreal/DerivedDataCache/
+/Unreal/Config/DefaultEditor*.ini

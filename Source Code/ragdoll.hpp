@@ -23,14 +23,21 @@ struct BodyFX {
         return i==12?.139f:sizes[i%6];
     }
     // Project the joint onto the closest face of the oriented car footprint.
-    static void carContact(const Game &g,Vec &p,int i){
+    static void carContact(const Game &g,Vec &p,int i,Vec *previous=nullptr){
         float c=cosf(g.vehicle.yaw),s=sinf(g.vehicle.yaw);
         float dx=p.x-g.vehicle.x,dz=p.z-g.vehicle.z;
         float x=c*dx+s*dz,z=c*dz-s*dx;
         float a=1.04f+radius(i)-fabsf(x),b=2.12f+radius(i)-fabsf(z);
         if(a<=0||b<=0)return;
-        if(a<b)p=p+Vec{c,0,s}*copysignf(a,x);
-        else p=p+Vec{-s,0,c}*copysignf(b,z);
+        Vec normal=a<b?Vec{c,0,s}*copysignf(1.f,x):Vec{-s,0,c}*copysignf(1.f,z);
+        Vec motion=previous?p-*previous:Vec{};
+        p=p+normal*std::min(a,b);
+        if(previous){
+            // Correct penetration without launching the joint on the next Verlet step.
+            float inward=std::min(0.f,motion.x*normal.x+motion.z*normal.z);
+            Vec slide=motion-normal*inward;
+            *previous=p-slide;
+        }
     }
     float sway=0,bounce=0,spin=0,lift=0,clock=0;
     static constexpr float h=1.f/120;
@@ -129,6 +136,7 @@ struct BodyFX {
         }
     }
     void simulate(Game &g){
+        float incoming[13]{};
         for(int i=0;i<13;i++){
             Vec p=pos[i];
             pos[i]=p+(p-old[i])*.995f+Vec{0,-9.81f*h*h,0};
@@ -139,7 +147,19 @@ struct BodyFX {
                 if(i%6==5)pos[i]=pos[i]+(right*(side*22)+Vec{0,26,0})*(h*h);
                 if(i%6==2)pos[i]=pos[i]+(pos[12]-p-Vec{0,1.8f,0})*(34*h*h);
             }
+            // Capture velocity before joint projection and floor clamping.
+            incoming[i]=std::max(0.f,p.y-pos[i].y);
             old[i]=p;
+        }
+        // Damp relative motion along connected joints, retaining centre-of-mass motion.
+        for(int root:{0,6})for(int link:{0,1,3,4}){
+            int i=root+link,j=i+1;
+            Vec axis=(pos[i]-pos[j]).unit();
+            Vec delta=(pos[i]-old[i])-(pos[j]-old[j]);
+            float relative=axis.x*delta.x+axis.y*delta.y+axis.z*delta.z;
+            Vec correction=axis*(relative*.12f);
+            old[i]=old[i]+correction;
+            old[j]=old[j]-correction;
         }
         for(int pass=0;pass<8;pass++){
             constrain();
@@ -150,7 +170,7 @@ struct BodyFX {
                     p.y=floor;
                     if(pass==7){
                         // Preserve the incoming normal speed before applying tangential drag.
-                        float drop=std::max(0.f,old[i].y-floor);
+                        float drop=incoming[i];
                         float rebound=drop>1.6f*h?.18f*drop:0.f;
                         float slip=hypotf(p.x-old[i].x,p.z-old[i].z);
                         float friction=.68f*std::max(9.81f*h*h,drop+rebound);
@@ -158,7 +178,7 @@ struct BodyFX {
                         old[i].y=floor-rebound;
                     }
                 }
-                carContact(g,p,i);
+                carContact(g,p,i,&old[i]);
                 if(pass==7&&g.obstacle(p.x,p.z)){
                     // Preserve tangential motion at walls, including concave corners.
                     if(!g.obstacle(old[i].x,p.z))p.x=old[i].x;
@@ -236,8 +256,8 @@ struct BodyFX {
         }
     }
     void drawExtras(const Game &g,int id)const{
-        float phase=roundf(g.phase*24/6.2831853f)*6.2831853f/24;
-        person(id,phase,g.amount<.2f?0:1,g.crouching,10,sway,bounce);
+        float phase=roundf(g.phase*48/6.2831853f)*6.2831853f/48;
+        person(id,phase,g.amount<.2f?0:hypotf(g.walkX,g.walkZ)>5?1.32f:1.f,g.crouching,10,sway,bounce);
     }
     void draw(int id)const{
         Vec right=(pos[9]-pos[3]).unit();

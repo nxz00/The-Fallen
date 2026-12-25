@@ -20,7 +20,7 @@ static void capture(float x, float y, float z){
 int main(){
     using namespace germany;
     constexpr int width=maxI-minI+1, length=maxJ-minJ+1;
-    static_assert(width*length==500*14*19);
+    static_assert(width*length==160000);
     for(int i=minI;i<=maxI;i++)for(int j=minJ;j<=maxJ;j++){
         int slot=cacheIndex(i,j);
         assert(slot>=0&&slot<9);

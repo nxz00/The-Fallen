@@ -27,6 +27,6 @@ Suche in den Quelldateien nach einem bekannten Missionstext. Ändere zuerst nur 
 
 `game.hpp` teilt die Bewegung in Schritte von höchstens 1/120 Sekunde auf. Beim Lenken entstehen seitliche Kräfte an beiden Achsen. Beim Bremsen belastet der Wagen die Vorderachse stärker. Mit der Handbremse nimmt die Seitenführung hinten ab. Gedämpfte Federn steuern das Nicken und Wanken der Karosserie. Die Kollision prüft mehrere Punkte am gedrehten Fahrzeug. Das Modell beschreibt ebene Straßen. Es gibt keine Einzelradaufhängung und keine Blechverformung.
 
-Die Kleidung und Körperformen sind in `models.hpp` als Querschnitte mit beweglichen Gelenken beschrieben. Der Renderer speichert die Ruhepose und 24 Gehphasen pro Figur und Haltung bei Bedarf. `atmosphere.hpp` enthält die Himmel- und Bildfilter. `world.hpp` verwaltet 133.000 mögliche Kacheln mit höchstens neun gleichzeitig gespeicherten Listen. Für das komplette Raster ergeben sich 71,68 km × 121,6 km.
+Die Kleidung und Körperformen sind in `models.hpp` als Querschnitte mit beweglichen Gelenken beschrieben. Der Renderer speichert die Ruhepose und 48 Bewegungsphasen pro Figur und Haltung bei Bedarf. `atmosphere.hpp` enthält die Himmel- und Bildfilter. `world.hpp` verwaltet 160.000 mögliche Kacheln mit höchstens neun gleichzeitig gespeicherten Listen. Für das komplette Raster ergeben sich 81,92 km × 128 km.
 
 Beim Bauen laufen die Rust-Missionstests und die C++-Tests in `Tests/physics.cpp` und `Tests/world.cpp`. Für den zusammenhängenden Test danach `./start.sh --test` ausführen.

@@ -188,26 +188,26 @@ inline void hud(int mode,int stage,float x,float z,float yaw,float tx,float tz,b
         txt(62,505,134,"FALLEN",ivory,-7);
         txt(74,552,21,"PROLOGUE   /   ZERO CARGO",ivory,2);
         button(74,603,"ENTER    Zero Cargo",209);button(509,603,"B    Chapter 2",165);button(692,603,"P    Firing range",195);
-        button(304,603,"F    Free roam",187);txt(75,687,16,"G    Characters         F1    Controls");
+        button(906,603,"N    Night shift",195);button(304,603,"F    Free roam",187);txt(75,687,16,"G    Characters         F1    Controls");
     }else if(mode==6){
         txt(70,94,15,"FREE ROAM    /    TEST MAP",orange,2);
         txt(68,160,52,"Germany");
-        txt(70,219,18,"16 state capitals  /  8,716 km² grid",muted);
+        txt(70,219,18,"18 destinations  /  10,486 km² grid",muted);
         txt(70,361,38,germany::hubs[selection].name);
         txt(70,414,18,"Arrow keys    Select city");
         txt(70,452,18,"M    Close map");
         button(70,515,"ENTER    Fast travel",231);
         rect(560,36,684,648,ink,.91);
         for(int i=-7;i<=6;i++)rect(907+i*40,65,1,584,0x354158);
-        for(int j=-3;j<=15;j++)rect(627,165+j*32,521,1,0x354158);
+        for(int j=-4;j<=14;j++)rect(627,193+j*30.5f,521,1,0x354158);
         for(int n=0;n<germany::count;n++){
-            auto h=germany::hubs[n];float u=907+h.i*2,v=165+h.j*1.28f;
+            auto h=germany::hubs[n];float u=907+h.i*2,v=193+h.j*1.22f;
             unsigned c=n==selection?orange:ivory;
             rect(u-5,v-5,10,10,c);
-            bool left=n==4||n==0||n==14;
+            bool left=n==4||n==0||n==14||n==17;
             txt(u+(left?-87:10),v+5,14,h.name,c);
         }
-        rect(903+x/256*2,161+z/256*1.28f,8,8,0x47eed1);
+        rect(903+x/256*2,189+z/256*1.22f,8,8,0x47eed1);
         txt(590,661,14,"Teal   Your location       Orange   Destination",muted);
     }else if(mode==1){
         if(episode.active()){

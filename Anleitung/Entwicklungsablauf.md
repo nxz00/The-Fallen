@@ -19,7 +19,11 @@
 
 Der Workflow „The Fallen review“ ist für Ubuntu-Runner auf GitHub Actions ausgelegt. Er baut die Stadtmodelle in einer temporären Kopie, rendert das Beweisstück in Blender mit zwei CPU-Threads und prüft den öffentlichen Code. Seit 0.8 läuft die Gameplay-Aufnahme lokal mit dem privaten Paket. Läufe sind auf 22 Minuten begrenzt. Alte Läufe für denselben Branch werden abgebrochen. Die erzeugten Dateien sind sieben Tage als Artefakte vorgesehen. Zeiten von Cloud-Rechnern sind kein Iris-Benchmark.
 
-Unreal Engine ist kein Bestandteil dieses Builds. Ein Wechsel würde neue Materialien, Eingaben und eine neue Laufzeit für das Rust-/C++-Spiel verlangen.
+### Blender und Unreal Engine 5.9
+
+Der Portalkran stammt aus `Modelle/Portico.blend`. Zur Neuerzeugung in einer Arbeitskopie `blender -b --factory-startup --python-exit-code 1 -P Modelle/gantry.py` ausführen. Das Skript überschreibt die Blender-Datei und beide Exporte. Änderungen von Hand vorher separat sichern.
+
+`UE_EDITOR=/pfad/zu/UnrealEditor ./Unreal/import.sh` erzeugt aus den Modellen die separaten Editor-Karten Hafenprobe und Nordhafen. Bereits gespeicherte Karten bleiben erhalten. Anschließend `Unreal/FallenUE.uproject` öffnen und im Inhaltsbrowser unter Maps die gewünschte Szene wählen. Das Unreal-Projekt enthält die Szenenstudien. Eingaben, Physik und Missionslogik laufen im Rust-/C++-Spiel.
 
 ## Projektvergleich
 

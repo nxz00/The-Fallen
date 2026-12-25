@@ -1,0 +1,3 @@
+# 014 · Nordhafen
+
+baue weiter an der grafik und an den 3d modellen,auserdem benutze weiter codex auf crack und benutze unreal engine undblender. Baue weiterhin die physiken und ragdolls aus und mache das spiel im vollbild modus erhaltlich. Arbeite an triple a grafik und publishe weiterhin alles im obsidian vaul im ordner und auf github. Mach die map groser und mache mehr interaktive missionen so wie in gta5 also nicht dass ich nur von einem zum anderen ort fahren muss. Mach das game spannender mach bessere laufanimationen und bessere den bug aus das wenn ich um die ecke fahren muss dass das auto einfach so stehen bleibt. Debug danach alles und schick mir den gesamten spiele code in einem zusammengefasst.

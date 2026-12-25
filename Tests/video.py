@@ -36,4 +36,4 @@ for l in Path('.build/cues.txt').read_text().splitlines():
 with wave.open('.build/game.wav','wb') as f:
     f.setparams((1,2,rate,0,'NONE','NONE'))
     f.writeframes(track.tobytes())
-subprocess.run(['ffmpeg','-v','error','-y','-filter_threads','1','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{w}x{h}','-framerate','24','-i',str(raw),'-i','.build/game.wav','-vf','vflip','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','24','-c:a','aac','-b:a','96k','-movflags','+faststart','Videos/Gameplay-08.mp4' if '--tour' in sys.argv else 'Videos/Gameplay-06.mp4'],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-filter_threads','1','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{w}x{h}','-framerate','24','-i',str(raw),'-i','.build/game.wav','-vf','vflip','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','24','-ar','48000','-c:a','aac','-aac_coder','fast','-b:a','96k','-movflags','+faststart','Videos/Gameplay-0.10.mp4' if '--tour' in sys.argv else 'Videos/Gameplay-06.mp4'],check=True)
