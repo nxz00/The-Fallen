@@ -23,7 +23,7 @@ Der Workflow „The Fallen review“ ist für Ubuntu-Runner auf GitHub Actions a
 
 Der Portalkran stammt aus `Modelle/Portico.blend`. Zur Neuerzeugung in einer Arbeitskopie `blender -b --factory-startup --python-exit-code 1 -P Modelle/gantry.py` ausführen. Das Skript überschreibt die Blender-Datei und beide Exporte. Änderungen von Hand vorher separat sichern.
 
-`UE_EDITOR=/pfad/zu/UnrealEditor ./Unreal/import.sh` erzeugt aus den Modellen die separaten Editor-Karten Hafenprobe und Nordhafen. Bereits gespeicherte Karten bleiben erhalten. Anschließend `Unreal/FallenUE.uproject` öffnen und im Inhaltsbrowser unter Maps die gewünschte Szene wählen. Das Unreal-Projekt enthält die Szenenstudien. Eingaben, Physik und Missionslogik laufen im Rust-/C++-Spiel.
+`UE_EDITOR=/pfad/zu/UnrealEditor ./Unreal/import.sh` erzeugt aus den Modellen die separaten Editor-Karten Hafenprobe und Nordhafen. Bereits gespeicherte Karten bleiben erhalten. Anschließend `Unreal/FallenUE.uproject` öffnen und im Inhaltsbrowser unter Maps die gewünschte Szene wählen. Die Szenenstudien sind vom neuen Spielmodus getrennt. Der Standardstart nutzt das Unreal-Modul im Arbeitsprojekt. Siehe [[Unreal/README|Unreal 5.9]].
 
 ## Projektvergleich
 

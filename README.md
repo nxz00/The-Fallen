@@ -1,16 +1,20 @@
 # The Fallen
 
-**Version 0.10 · Nachtschicht** · Ein spielbarer 3D-Prototyp für Linux x86-64 in Rust und C++.
+**Version 0.11 · Unreal Engine 5.9** · Spielbarer Linux-Prototyp in C++.
 
 ![Nebelwerder](Bilder/Start05.jpg)
 
 Die Hafenarbeiter sind verschollen. Ihre Löhne werden weiter überwiesen. Finde mit Mara Voss, Niko Orlow und Franklin Salgado heraus, wer in Hamburg noch an der Nachtschicht verdient.
 
-## Version 0.10
+## Version 0.11
 
 Mit **N** direkt in Nordhafen starten. Stimme den Empfänger ab, setze die Lohnkiste mit dem Kran ab und entscheide, ob die Liste sofort an die Öffentlichkeit geht. **Enter** nach dem Ende wechselt zum Osthafen. Hier musst du den Zeugen am Suchscheinwerfer vorbeibringen. [Alle Tasten](Steuerung/Tasten.md)
 
-`./start.sh --plus --fullscreen` öffnet Plus im Vollbild. Die [Unreal-Szenen](Anleitung/Entwicklungsablauf.md) sind separate Studien. Das spielbare Linux-Spiel nutzt SDL2 und OpenGL.
+`./start.sh --plus --fullscreen` öffnet Plus im Vollbild. Der neue Standard ist der Unreal-Client. Siehe [Build, Tasten und automatisierte Tour](Unreal/README.md). Für den neuen Build im Projektordner `./Unreal/build.sh` benutzen.
+
+## Archiv · SDL-Version 0.10
+
+Die folgenden Abschnitte beschreiben die bisherige Fassung. Sie startet mit `./start.sh --legacy`.
 
 ## Spieldaten
 
@@ -33,7 +37,7 @@ Danke an **Revane Studio** für [VALKEN auf Steam](https://store.steampowered.co
 
 ## Spielen
 
-Im Projektordner ein Terminal öffnen und `./start.sh` eingeben. Dafür muss das private Paket installiert sein.
+Im Projektordner ein Terminal öffnen und `./start.sh --legacy` eingeben. Dafür muss das private Paket installiert sein.
 
 - **P** öffnet den Schießstand. **4 / 5 / 6** wählen Komet K4, Donner S8 oder Elbe P9. Linksklick feuert, Rechtsklick zoomt, **R** lädt nach und **T** startet die Zeitrunde. Zu Fuß zieht **Q** die Waffe oder steckt sie weg.
 - **G** zeigt im Hauptmenü die Figuren. **F1** zeigt die Steuerung.

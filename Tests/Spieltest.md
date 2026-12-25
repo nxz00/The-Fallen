@@ -76,3 +76,7 @@ Mit `FALLEN_ROOMS=1 Tests/browser.sh` die Wohnung und Funkwerkstatt in Lite prü
 - `FALLEN_SHIFT=1 Tests/browser.sh` und `FALLEN_SHIFT=1 FALLEN_PLUS=1 Tests/browser.sh` prüfen die Hafenziele, einen Funkfehler, Zeitablauf, Neustart, Pendeln, Absetzen, den Suchscheinwerfer und beide Entscheidungen. Enter darf die Flucht nicht überspringen.
 - `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./start.sh --test-display` prüft die SDL-Zustände beim Umschalten. Für einen sichtbaren Test in der Desktop-Sitzung zusätzlich F11 im Menü, in der Wohnung und beim Kran drücken.
 - `python3 Tests/tour.py && python3 Tests/video.py --tour` erzeugt lokal `Videos/Gameplay-0.10.mp4`. Rund 5 GB freien Platz für die Rohbilder einplanen. Den Videolauf und die Browserläufe nacheinander starten.
+
+## 0.11 · Unreal 5.9
+
+Die Unreal-Tour nach [[Unreal/README|Anleitung]] ausführen. Erst danach mit `FALLEN_UE_FRAMES=1 Tests/browser.sh` 15 Bilder aus der Aufnahme im Browser prüfen. Die Eingaben werden im Unreal-Modul simuliert. Die Prüfung umfasst keine physische Tastatur und keine Messung der Monitorfrequenz.

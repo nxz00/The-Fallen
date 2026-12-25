@@ -11,6 +11,12 @@ tags: [the-fallen]
    ./start.sh
    ```
 
+3. **N** startet die Nachtschicht, **F** die freie Fahrt und **Enter** die Geschichte. Die neuen Tasten und Tests stehen in [[Unreal/README|Unreal 5.9]].
+
+## Frühere Fassung bis 0.10
+
+Mit `./start.sh --legacy` gelten die bisherigen Tasten.
+
 3. **F1** zeigt die Steuerung. Mit **G** im Hauptmenü kannst du dir die drei Figuren ansehen. Mit **Esc** kommst du zurück.
 4. Wähle im Hauptmenü **B** für den Direkteinstieg in Bremen, **F** für die offene Testwelt oder **Enter** für die Geschichte in Hamburg-Nebelwerder. In der Testwelt öffnet **M** die [[Deutschland|Deutschlandkarte]]. Mit **←** und **→** wählst du eine Stadt und reist mit **Enter** dorthin. Bewege Mara mit **W** vorwärts und drehe dich mit der Maus. Suche im Storymodus den Zielring. Wenn du ihn erreichst, prüfe, ob sich die Aufgabe geändert hat.
 5. In der freien Fahrt startest du im Auto. Mit **W** gibst du Gas. **S** bremst. Zum Aussteigen halte an und drücke **E**. Die **Leertaste** aktiviert die Handbremse oder lässt dich zu Fuß springen.

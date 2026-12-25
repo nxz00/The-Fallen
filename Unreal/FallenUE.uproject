@@ -3,7 +3,24 @@
   "Category": "Games",
   "Description": "The Fallen - Hafenstandorte",
   "Plugins": [
-    {"Name":"PythonScriptPlugin","Enabled":true},
-    {"Name":"EditorScriptingUtilities","Enabled":true}
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    },
+    {
+      "Name": "ProceduralMeshComponent",
+      "Enabled": true
+    }
+  ],
+  "Modules": [
+    {
+      "Name": "FallenUE",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
   ]
 }

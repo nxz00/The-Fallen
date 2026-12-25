@@ -145,3 +145,13 @@ Englische Spieloberfläche und 22 vorproduzierte Dialogabschnitte. Animierter Ko
 - Beim Abbiegen bleibt mehr Haftung zum Lenken übrig. Die Karosserie kann sich bei leichtem Kontakt von der Ecke lösen. Hindernisse bremsen weiterhin. Die Laufbewegung nutzt 48 Phasen. Die Sturzsimulation dämpft die Bewegung entlang der Gelenke.
 - Das Spiel unterstützt `--fullscreen` und F11. SDL meldete im Test ohne Bildschirm erfolgreich Vollbild und danach Fenstermodus.
 - Alle sechs Playwright-Läufe bestanden. Je Profil waren es 36 Zustände im Hauptlauf, zehn im Raumtest und 133 im Hafentest. Kurzer Render-Test auf Iris Xe in den Fensterauflösungen, Lite 287,6 FPS bei 8,68 ms p95 und Plus 150,2 FPS bei 12,82 ms p95. Die Werte sagen wenig über die Bildrate bei längeren Fahrten in Desktopauflösung aus.
+
+## 0.11 · Unreal Engine 5.9
+
+[[015 - Unreal Engine]] · [[Unreal/README|Spielstart und Steuerung]]
+
+- Der Standardstart nutzt UnrealEditor im Spielmodus mit Vulkan. Der Gameplay-Code läuft im C++-Modul FallenUE. Für die Spielfiguren, den Verkehr mit parkenden Autos, die Kranlast und die Welt übernimmt es eigene Geometrie und Physik aus 0.10. Die frühere Fassung startet über `./start.sh --legacy`.
+- Blender liefert neue abgerundete Poller mit Ankerbolzen. Die Szene verwendet ein Material mit dem privaten Stahlbild, bewegtes Wasser, Sonnenlicht und atmosphärischen Dunst. Die Verfolgerkamera federt seitliche Bewegungen beim Lenken ab.
+- Die native Tour hat den Nordhafen, eine Kurve, Sprint, Sturz, Aufstehen, den Hinweis in der Wohnung, die Reise zum Osthafen und den Schießstand geprüft. Zusätzlich hat das Modul 18 Kurvenfälle, alle Reiseziele, die Prolog-Wegpunkte und die Flucht zum Anleger simuliert. Playwright hat 15 Bilder aus der Tour auf Kontrast und Bildwechsel geprüft.
+- Lokal unter `Videos/The-Fallen-UE59.mp4` liegen 883 Bilder der Unreal-Spielansicht mit einer Tonspur aus 23 protokollierten Spielereignissen. Die Laufzeit auf dem T15 im sichtbaren Vollbild ist noch nicht vermessen.
+- Entwicklungsstand mit vereinfachten Menüs und Reisezielen. Die komplette Handlung, die manuelle Eingabe an allen Geräten und ein eigenständiges Auslieferungspaket sind noch nicht abschließend geprüft.

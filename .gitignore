@@ -26,3 +26,5 @@ __pycache__/
 /Unreal/Saved/
 /Unreal/DerivedDataCache/
 /Unreal/Config/DefaultEditor*.ini
+/Unreal/Source/FallenUE/Simulation.inl
+/Videos/The-Fallen-UE59.mp4

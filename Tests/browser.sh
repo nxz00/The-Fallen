@@ -9,4 +9,4 @@ if [ -d "$runtime/playwright" ]; then export NODE_PATH="$runtime${NODE_PATH:+:$N
 shell="$PWD/.tools/browser/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
 if [ -x "$shell" ]; then export FALLEN_CHROMIUM="${FALLEN_CHROMIUM:-$shell}"; fi
 export SDL_AUDIODRIVER=dummy
-node Tests/browser.cjs
+if [ "${FALLEN_UE_FRAMES:-}" = 1 ]; then node Tests/unreal-frames.cjs; else node Tests/browser.cjs; fi
